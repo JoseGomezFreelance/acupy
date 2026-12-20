@@ -1,0 +1,45 @@
+def media(valores):
+    return sum(valores) / len(valores)
+---
+cuentas = {}
+for palabra in texto.split():
+    cuentas[palabra] = cuentas.get(palabra, 0) + 1
+---
+def es_par(n):
+    return n % 2 == 0
+---
+cuadrados = [n * n for n in range(10) if n % 2]
+---
+with open(ruta, "r") as fichero:
+    lineas = fichero.readlines()
+---
+def saludar(nombre, formal=False):
+    if formal:
+        return f"Buenos dias, {nombre}."
+    return f"Hola, {nombre}!"
+---
+pares = {clave: valor for clave, valor in datos.items() if valor > 0}
+---
+try:
+    numero = int(entrada)
+except ValueError:
+    numero = None
+---
+class Punto:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+---
+total = 0
+for i, valor in enumerate(valores):
+    total += i * valor
+---
+resultado = (a + b) * (c - d) / (e ** 2)
+---
+nombres = sorted(set(nombres), key=lambda n: (len(n), n))
+---
+def vacia(lista):
+    return not lista or lista[0] is None
+---
+matriz = [[0] * 3 for _ in range(3)]
+matriz[1][2] = 5

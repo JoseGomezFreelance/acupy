@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.DS_Store
+.env
+*.log
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.vscode/
+.idea/
+# Lo que Acupy guarda de quien practica (textos propios, historial y sal) vive en data/:
+# es personal y nunca va al repositorio.
+data/
