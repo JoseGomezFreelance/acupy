@@ -1,6 +1,6 @@
 # Configuración de ruff para Acupy.
 target-version = "py312"
-line-length = 100
+line-length = 88
 
 [lint]
 # Las reglas que ruff 0.17.8 activa por defecto, fijadas una a una para que
