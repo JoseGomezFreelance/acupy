@@ -6,7 +6,6 @@ import unittest
 import ajustes
 from acupy_nucleo import AjustesIncoherentes, ErrorDeAcupy, comprobar_ajustes
 
-
 NOMBRES_DE_LOS_AJUSTES = [nombre for nombre in dir(ajustes) if nombre.isupper()]
 AJUSTES_NUMERICOS = [
     nombre

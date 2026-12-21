@@ -1,6 +1,8 @@
 # Configuración de ruff para Acupy.
 target-version = "py312"
 line-length = 88
+# Las dos carpetas con módulos propios: así ruff no toma las pruebas por terceros.
+src = ["src", "tests"]
 
 [lint]
 # Las reglas que ruff 0.17.8 activa por defecto, fijadas una a una para que

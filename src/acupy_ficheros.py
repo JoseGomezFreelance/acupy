@@ -12,10 +12,10 @@ import secrets
 
 import ajustes
 from acupy_nucleo import (
+    SEPARADOR_DE_EJERCICIOS,
     EjercicioRechazado,
     FicheroIlegible,
     LineaRota,
-    SEPARADOR_DE_EJERCICIOS,
     SinEjercicios,
     separar_ejercicios,
     validar_ejercicio,

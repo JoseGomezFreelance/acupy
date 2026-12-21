@@ -7,8 +7,8 @@ import unittest
 
 from acupy_nucleo import (
     AjustesIncoherentes,
-    ErrorDeAcupy,
     EjercicioRechazado,
+    ErrorDeAcupy,
     Evento,
     FicheroIlegible,
     LineaRota,
