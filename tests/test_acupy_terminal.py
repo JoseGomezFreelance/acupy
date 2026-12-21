@@ -845,6 +845,7 @@ class PruebasConPty(unittest.TestCase):
             check=False,
         )
         self.assertEqual(sin_salida.returncode, 2)
+        self.assertIn(b"terminal de verdad", sin_salida.stderr)
         self.assertNotIn(b"Traceback", sin_salida.stderr)
 
     def test_sin_termios_avisa_sale_con_2_y_no_cae_con_una_traza(self):
