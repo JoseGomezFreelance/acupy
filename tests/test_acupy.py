@@ -147,7 +147,10 @@ class PruebasDelPrograma(unittest.TestCase):
             stdout=esclavo,
             stderr=esclavo,
             start_new_session=True,
-            preexec_fn=lambda: fcntl.ioctl(0, termios.TIOCSCTTY, 0),
+            # La pseudo-terminal pasa a ser la terminal de control del hijo, como una
+            # ventana de verdad. `preexec_fn` solo es peligroso con hilos, y las pruebas
+            # no abren ninguno.
+            preexec_fn=lambda: fcntl.ioctl(0, termios.TIOCSCTTY, 0),  # noqa: PLW1509
             close_fds=True,
             cwd=RAIZ,
             env=variables,
@@ -1041,6 +1044,7 @@ class PruebasDelPrograma(unittest.TestCase):
             input=b"",
             capture_output=True,
             cwd=RAIZ,
+            check=False,
         )
         self.assertEqual(proceso.returncode, 2)
         self.assertIn(b"terminal de verdad", proceso.stderr)

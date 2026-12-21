@@ -158,7 +158,10 @@ def lanzar(
         stdout=esclavo if stdout is None else stdout,
         stderr=esclavo if stderr is None else stderr,
         start_new_session=True,
-        preexec_fn=lambda: fcntl.ioctl(0, termios.TIOCSCTTY, 0),
+        # La pseudo-terminal pasa a ser la terminal de control del hijo, como una
+        # ventana de verdad. `preexec_fn` solo es peligroso con hilos, y las pruebas
+        # no abren ninguno.
+        preexec_fn=lambda: fcntl.ioctl(0, termios.TIOCSCTTY, 0),  # noqa: PLW1509
         close_fds=True,
         cwd=RAIZ,
     )
@@ -826,6 +829,7 @@ class PruebasConPty(unittest.TestCase):
             input=b"",
             capture_output=True,
             cwd=RAIZ,
+            check=False,
         )
         self.assertEqual(sin_entrada.returncode, 2)
         self.assertIn(b"terminal de verdad", sin_entrada.stderr)
@@ -838,6 +842,7 @@ class PruebasConPty(unittest.TestCase):
             stdin=esclavo,
             capture_output=True,
             cwd=RAIZ,
+            check=False,
         )
         self.assertEqual(sin_salida.returncode, 2)
         self.assertNotIn(b"Traceback", sin_salida.stderr)
@@ -848,7 +853,9 @@ class PruebasConPty(unittest.TestCase):
             "import acupy_terminal as t\nfrom acupy_nucleo import SinTerminal\n"
             "try:\n    t.comprobar_terminal(80)\nexcept SinTerminal as error:\n    print(error, file=sys.stderr)\n    sys.exit(2)\n"
         ) % RAIZ
-        proceso = subprocess.run([sys.executable, "-c", programa], capture_output=True)
+        proceso = subprocess.run(
+            [sys.executable, "-c", programa], capture_output=True, check=False
+        )
         self.assertEqual(proceso.returncode, 2)
         self.assertIn(b"termios", proceso.stderr)
         self.assertNotIn(b"Traceback", proceso.stderr)
