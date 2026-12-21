@@ -2,16 +2,30 @@
 """Pruebas de lo que sale de teclear un ejercicio: el resultado, la huella, la línea del historial y el resumen.
 
 Sin pantalla, sin teclado, sin ficheros y sin reloj: se construye un Intento con eventos que llevan su instante, como llegarían de la terminal."""
+
 import hashlib
 import json
 import unittest
 
 import ajustes
-from acupy_nucleo import (Ejercicio, Evento, Sesion, armar_linea, calcular_resultado, como_acabo, decidir_debiles, huella_de, nuevo_intento,
-                          observaciones_de, procesar_evento, resumir_sesion, validar_linea)
+from acupy_nucleo import (
+    Ejercicio,
+    Evento,
+    Sesion,
+    armar_linea,
+    calcular_resultado,
+    como_acabo,
+    decidir_debiles,
+    huella_de,
+    nuevo_intento,
+    observaciones_de,
+    procesar_evento,
+    resumir_sesion,
+    validar_linea,
+)
 
-TEXTO = "x = {1: 2}"                       # 10 caracteres tecleables
-DOS_LINEAS = "x = {1: 2}\ny = [3, 4]"       # 21 con el Intro
+TEXTO = "x = {1: 2}"  # 10 caracteres tecleables
+DOS_LINEAS = "x = {1: 2}\ny = [3, 4]"  # 21 con el Intro
 
 
 def teclear(intento, texto, desde=0, paso=200):
@@ -46,7 +60,9 @@ class PruebasDeComoAcabo(unittest.TestCase):
         self.assertEqual(como_acabo(intento), "interrumpido con algo")
 
     def test_interrumpido_sin_teclear(self):
-        self.assertEqual(como_acabo(nuevo_intento(Ejercicio(TEXTO, "t"))), "interrumpido sin teclear")
+        self.assertEqual(
+            como_acabo(nuevo_intento(Ejercicio(TEXTO, "t"))), "interrumpido sin teclear"
+        )
 
     def test_un_fallo_cuenta_como_algo_tecleado(self):
         intento = nuevo_intento(Ejercicio(TEXTO, "t"))
@@ -57,16 +73,20 @@ class PruebasDeComoAcabo(unittest.TestCase):
 class PruebasDelResultado(unittest.TestCase):
     def test_velocidad_precision_y_tiempo_activo_de_un_ejercicio_sin_fallos(self):
         intento = nuevo_intento(Ejercicio(TEXTO, "t"))
-        teclear(intento, TEXTO)                                    # 10 pulsaciones, 9 intervalos de 0,2 s = 1,8 s
+        teclear(intento, TEXTO)  # 10 pulsaciones, 9 intervalos de 0,2 s = 1,8 s
         resultado = calcular_resultado(intento)
         self.assertAlmostEqual(resultado["activo"], 1.8)
-        self.assertAlmostEqual(resultado["ppm"], (10 / ajustes.CARACTERES_POR_PALABRA) / (1.8 / 60))
+        self.assertAlmostEqual(
+            resultado["ppm"], (10 / ajustes.CARACTERES_POR_PALABRA) / (1.8 / 60)
+        )
         self.assertEqual(resultado["precision"], 1.0)
 
     def test_un_fallo_baja_la_precision_y_suma_su_tiempo_pero_no_acierta_nada_mas(self):
         intento = nuevo_intento(Ejercicio(TEXTO, "t"))
         instante = teclear(intento, "Z")
-        teclear(intento, TEXTO, desde=instante)                    # 11 pulsaciones, 10 intervalos de 0,2 s = 2 s
+        teclear(
+            intento, TEXTO, desde=instante
+        )  # 11 pulsaciones, 10 intervalos de 0,2 s = 2 s
         resultado = calcular_resultado(intento)
         self.assertAlmostEqual(resultado["activo"], 2.0)
         self.assertAlmostEqual(resultado["ppm"], 60.0)
@@ -80,8 +100,8 @@ class PruebasDelResultado(unittest.TestCase):
 
     def test_una_pausa_larga_vale_solo_el_recorte(self):
         intento = nuevo_intento(Ejercicio(TEXTO, "t"))
-        instante = teclear(intento, "x = {")                       # 4 intervalos de 0,2 s
-        teclear(intento, "1: 2}", desde=instante + 600000)         # diez minutos de pausa
+        instante = teclear(intento, "x = {")  # 4 intervalos de 0,2 s
+        teclear(intento, "1: 2}", desde=instante + 600000)  # diez minutos de pausa
         resultado = calcular_resultado(intento)
         self.assertAlmostEqual(resultado["activo"], 0.2 * 8 + ajustes.RECORTE_DE_PAUSA)
 
@@ -95,11 +115,13 @@ class PruebasDelResultado(unittest.TestCase):
     def test_el_resultado_trae_exactamente_estas_tres_claves(self):
         intento = nuevo_intento(Ejercicio(TEXTO, "t"))
         teclear(intento, TEXTO)
-        self.assertEqual(set(calcular_resultado(intento)), {"ppm", "precision", "activo"})
+        self.assertEqual(
+            set(calcular_resultado(intento)), {"ppm", "precision", "activo"}
+        )
 
     def test_la_sangria_no_cuenta_como_caracteres_acertados(self):
         intento = nuevo_intento(Ejercicio("def f(a):\n    return a[0]", "t"))
-        teclear(intento, "def f(a):\nreturn a[0]")                # la sangría no se teclea
+        teclear(intento, "def f(a):\nreturn a[0]")  # la sangría no se teclea
         self.assertTrue(intento.terminado)
         self.assertEqual(calcular_resultado(intento)["precision"], 1.0)
 
@@ -108,7 +130,9 @@ class PruebasDeLaHuella(unittest.TestCase):
     SAL = "0123456789abcdef0123456789abcdef"
 
     def test_es_el_sha256_de_la_sal_un_salto_de_linea_y_el_texto_recortado(self):
-        esperada = hashlib.sha256((self.SAL + "\n" + TEXTO).encode("utf-8")).hexdigest()[:ajustes.LARGO_DE_LA_HUELLA]
+        esperada = hashlib.sha256(
+            (self.SAL + "\n" + TEXTO).encode("utf-8")
+        ).hexdigest()[: ajustes.LARGO_DE_LA_HUELLA]
         self.assertEqual(huella_de(TEXTO, self.SAL), esperada)
 
     def test_son_hexadecimales_y_del_largo_de_los_ajustes(self):
@@ -124,7 +148,9 @@ class PruebasDeLaHuella(unittest.TestCase):
         self.assertNotEqual(huella_de(TEXTO, self.SAL), huella_de(DOS_LINEAS, self.SAL))
 
     def test_sin_la_sal_la_huella_no_se_puede_comprobar_contra_un_catalogo(self):
-        sin_sal = hashlib.sha256(TEXTO.encode("utf-8")).hexdigest()[:ajustes.LARGO_DE_LA_HUELLA]
+        sin_sal = hashlib.sha256(TEXTO.encode("utf-8")).hexdigest()[
+            : ajustes.LARGO_DE_LA_HUELLA
+        ]
         self.assertNotEqual(huella_de(TEXTO, self.SAL), sin_sal)
 
 
@@ -135,7 +161,9 @@ class PruebasDeArmarLaLinea(unittest.TestCase):
     def terminado(self):
         intento = nuevo_intento(Ejercicio(DOS_LINEAS, "t"))
         instante = teclear(intento, "x = ")
-        instante = teclear(intento, "Z", desde=instante)                        # un fallo en un símbolo: la «{»
+        instante = teclear(
+            intento, "Z", desde=instante
+        )  # un fallo en un símbolo: la «{»
         teclear(intento, "{1: 2}\ny = [3, 4]", desde=instante)
         return intento
 
@@ -159,7 +187,9 @@ class PruebasDeArmarLaLinea(unittest.TestCase):
             self.assertEqual(datos["intervalos"], sorted(datos["intervalos"]))
         self.assertEqual(set(linea["simbolos"]), {"=", "{", ":", "}", "[", ",", "]"})
 
-    def test_una_linea_incompleta_dice_que_lo_es_y_no_lleva_velocidad_ni_precision_ni_tiempo(self):
+    def test_una_linea_incompleta_dice_que_lo_es_y_no_lleva_velocidad_ni_precision_ni_tiempo(
+        self,
+    ):
         intento = nuevo_intento(Ejercicio(DOS_LINEAS, "t"))
         teclear(intento, "x = {1")
         linea = armar_linea(intento, self.HUELLA, self.FECHA)
@@ -173,25 +203,41 @@ class PruebasDeArmarLaLinea(unittest.TestCase):
         instante = teclear(intento, "x = ")
         procesar_evento(intento, Evento(ajustes.TECLA_PARA_SALTAR, instante + 5000))
         linea = armar_linea(intento, self.HUELLA, self.FECHA)
-        self.assertEqual(linea["salto"], {"clase": "simbolo", "simbolo": "{", "espera": 5.2, "fallo_previo": False})
+        self.assertEqual(
+            linea["salto"],
+            {"clase": "simbolo", "simbolo": "{", "espera": 5.2, "fallo_previo": False},
+        )
         self.assertIs(validar_linea(linea), linea)
 
     def test_sin_ctrl_n_no_hay_dato_salto(self):
-        self.assertNotIn("salto", armar_linea(self.terminado(), self.HUELLA, self.FECHA))
+        self.assertNotIn(
+            "salto", armar_linea(self.terminado(), self.HUELLA, self.FECHA)
+        )
 
     def test_los_intervalos_salen_ordenados_y_con_el_tope(self):
         intento = nuevo_intento(Ejercicio(TEXTO, "t"))
         teclear(intento, "x = {")
         intento.intervalos["{"] = [300, 100, 70000, 200]
         linea = armar_linea(intento, self.HUELLA, self.FECHA)
-        self.assertEqual(linea["simbolos"]["{"]["intervalos"], [100, 200, 300, ajustes.TOPE_DE_INTERVALO * 1000])
+        self.assertEqual(
+            linea["simbolos"]["{"]["intervalos"],
+            [100, 200, 300, ajustes.TOPE_DE_INTERVALO * 1000],
+        )
 
-    def test_dos_tecleadas_con_los_mismos_intervalos_en_distinto_orden_dejan_la_misma_linea_byte_a_byte(self):
-        a, b = nuevo_intento(Ejercicio(TEXTO, "t")), nuevo_intento(Ejercicio(TEXTO, "t"))
+    def test_dos_tecleadas_con_los_mismos_intervalos_en_distinto_orden_dejan_la_misma_linea_byte_a_byte(
+        self,
+    ):
+        a, b = (
+            nuevo_intento(Ejercicio(TEXTO, "t")),
+            nuevo_intento(Ejercicio(TEXTO, "t")),
+        )
         for intento, orden in ((a, [100, 300, 200]), (b, [300, 200, 100])):
             teclear(intento, "x = {")
             intento.intervalos["{"] = orden
-        self.assertEqual(json.dumps(armar_linea(a, self.HUELLA, self.FECHA)), json.dumps(armar_linea(b, self.HUELLA, self.FECHA)))
+        self.assertEqual(
+            json.dumps(armar_linea(a, self.HUELLA, self.FECHA)),
+            json.dumps(armar_linea(b, self.HUELLA, self.FECHA)),
+        )
 
     def test_nunca_lleva_el_texto_tecleado_ni_letras_ni_digitos_ni_espacios(self):
         linea = armar_linea(self.terminado(), self.HUELLA, self.FECHA)
@@ -201,16 +247,31 @@ class PruebasDeArmarLaLinea(unittest.TestCase):
         for simbolo in linea["simbolos"]:
             self.assertFalse(simbolo.isalnum() or simbolo.isspace(), simbolo)
 
-    def test_un_simbolo_con_fallos_y_sin_ningun_acierto_lleva_la_lista_de_intervalos_vacia(self):
+    def test_un_simbolo_con_fallos_y_sin_ningun_acierto_lleva_la_lista_de_intervalos_vacia(
+        self,
+    ):
         intento = nuevo_intento(Ejercicio(TEXTO, "t"))
         teclear(intento, "x = ")
-        teclear(intento, "Z", desde=1000)                           # falla la «{»
+        teclear(intento, "Z", desde=1000)  # falla la «{»
         linea = armar_linea(intento, self.HUELLA, self.FECHA)
-        self.assertEqual(linea["simbolos"]["{"], {"aciertos": 0, "fallos": 1, "intervalos": []})
+        self.assertEqual(
+            linea["simbolos"]["{"], {"aciertos": 0, "fallos": 1, "intervalos": []}
+        )
 
     def test_los_campos_van_en_el_orden_de_3_4(self):
-        self.assertEqual(list(armar_linea(self.terminado(), self.HUELLA, self.FECHA)),
-                         ["version", "fecha", "huella", "caracteres", "ppm", "precision", "activo", "simbolos"])
+        self.assertEqual(
+            list(armar_linea(self.terminado(), self.HUELLA, self.FECHA)),
+            [
+                "version",
+                "fecha",
+                "huella",
+                "caracteres",
+                "ppm",
+                "precision",
+                "activo",
+                "simbolos",
+            ],
+        )
 
     def test_se_puede_serializar_a_una_sola_linea_de_json_y_volver_igual(self):
         linea = armar_linea(self.terminado(), self.HUELLA, self.FECHA)
@@ -225,7 +286,9 @@ class PruebasDeArmarLaLinea(unittest.TestCase):
         intento.intervalos["{"] = [10000]
         linea = armar_linea(intento, self.HUELLA, self.FECHA)
         self.assertEqual(linea["simbolos"]["{"]["intervalos"], [10000])
-        self.assertEqual(observaciones_de(linea)["{"]["tiempos"], [ajustes.RECORTE_DE_PAUSA * 1000])
+        self.assertEqual(
+            observaciones_de(linea)["{"]["tiempos"], [ajustes.RECORTE_DE_PAUSA * 1000]
+        )
 
 
 class PruebasDelResumen(unittest.TestCase):
@@ -242,12 +305,17 @@ class PruebasDelResumen(unittest.TestCase):
         self.assertIsNone(resumen["precision"])
 
     def test_las_medias_son_de_los_terminados(self):
-        resumen = resumir_sesion(self.sesion([30.0, 50.0], [0.9, 1.0], terminados=2), set(), [])
+        resumen = resumir_sesion(
+            self.sesion([30.0, 50.0], [0.9, 1.0], terminados=2), set(), []
+        )
         self.assertEqual(resumen["ppm"], 40.0)
         self.assertAlmostEqual(resumen["precision"], 0.95)
 
     def test_los_debiles_salen_ordenados(self):
-        self.assertEqual(resumir_sesion(self.sesion(), {"{", "(", "@"}, [])["debiles"], ["(", "@", "{"])
+        self.assertEqual(
+            resumir_sesion(self.sesion(), {"{", "(", "@"}, [])["debiles"],
+            ["(", "@", "{"],
+        )
 
     def test_sin_textos_son_los_debiles_que_ningun_ejercicio_tiene(self):
         ejercicios = [Ejercicio("x = {1: 2}", "t"), Ejercicio("y = [3, 4]", "t")]
@@ -260,7 +328,10 @@ class PruebasDelResumen(unittest.TestCase):
         self.assertEqual((resumen["debiles"], resumen["sin_textos"]), ([], []))
 
     def test_las_claves_son_las_de_3_2(self):
-        self.assertEqual(set(resumir_sesion(self.sesion(), set(), [])), {"terminados", "saltados", "ppm", "precision", "debiles", "sin_textos"})
+        self.assertEqual(
+            set(resumir_sesion(self.sesion(), set(), [])),
+            {"terminados", "saltados", "ppm", "precision", "debiles", "sin_textos"},
+        )
 
 
 class PruebasDeLaIdaYVueltaDeLaLineaConLosDebiles(unittest.TestCase):
@@ -269,7 +340,7 @@ class PruebasDeLaIdaYVueltaDeLaLineaConLosDebiles(unittest.TestCase):
     def test_una_linea_armada_alimenta_decidir_debiles_tras_pasar_por_json(self):
         intento = nuevo_intento(Ejercicio("a @ b @ c @ d", "t"))
         instante = 0
-        for _ in range(8):                                          # varios ejercicios iguales: muchos fallos en la «@»
+        for _ in range(8):  # varios ejercicios iguales: muchos fallos en la «@»
             instante = teclear(intento, "Z", desde=instante)
         intento.fallos["@"] = 20
         intento.aciertos["@"] = 5

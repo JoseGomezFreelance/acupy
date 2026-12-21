@@ -2,11 +2,21 @@
 """test_procesar_evento.py · IN8 y compañeras, PU1 a PU10, el salto (SA) y las teclas muertas (TM): procesar_evento.
 
 IN8 es la que importa: «la pulsación anterior» es la última pulsación CONTADA (acertada o fallada) y nunca una tecla ignorada."""
+
 import unittest
 
 import ajustes
-from acupy_nucleo import (Ejercicio, Evento, anotar_intervalo, anotar_salto, clasificar_evento, hay_algo_tecleado,
-                          juzgar_caracter, nuevo_intento, procesar_evento)
+from acupy_nucleo import (
+    Ejercicio,
+    Evento,
+    anotar_intervalo,
+    anotar_salto,
+    clasificar_evento,
+    hay_algo_tecleado,
+    juzgar_caracter,
+    nuevo_intento,
+    procesar_evento,
+)
 
 
 def intento_de(texto):
@@ -19,7 +29,10 @@ def pulsar(intento, tecla, instante):
 
 def pulsar_todas(intento, teclas, instante_inicial=0, paso=100):
     """Pulsa una tras otra, separadas `paso` milisegundos, y devuelve lo que contestó cada una."""
-    return [pulsar(intento, tecla, instante_inicial + paso * posicion) for posicion, tecla in enumerate(teclas)]
+    return [
+        pulsar(intento, tecla, instante_inicial + paso * posicion)
+        for posicion, tecla in enumerate(teclas)
+    ]
 
 
 class CambiaAjustes(unittest.TestCase):
@@ -30,12 +43,18 @@ class CambiaAjustes(unittest.TestCase):
 
 
 class PruebasDeLosIntervalos(CambiaAjustes):
-
-    def test_in8_un_fallo_un_retroceso_y_un_acierto_el_intervalo_cuenta_desde_el_fallo(self):
+    def test_in8_un_fallo_un_retroceso_y_un_acierto_el_intervalo_cuenta_desde_el_fallo(
+        self,
+    ):
         """Instantes 0 (acierto), 500 (fallo), 700 (Retroceso, ignorado) y 1200 (acierto del `{`).
         Bien: 1200 - 500 = 700. Si se contara desde el Retroceso, 500; si solo desde los aciertos, 1200."""
         intento = intento_de("a{b}")
-        respuestas = [pulsar(intento, "a", 0), pulsar(intento, "x", 500), pulsar(intento, "retroceso", 700), pulsar(intento, "{", 1200)]
+        respuestas = [
+            pulsar(intento, "a", 0),
+            pulsar(intento, "x", 500),
+            pulsar(intento, "retroceso", 700),
+            pulsar(intento, "{", 1200),
+        ]
         self.assertEqual(respuestas, ["acierto", "fallo", "ignorada", "acierto"])
         self.assertEqual(intento.intervalos["{"], [700])
         self.assertNotEqual(intento.intervalos["{"], [500])
@@ -44,15 +63,22 @@ class PruebasDeLosIntervalos(CambiaAjustes):
     def test_in8_tampoco_cuentan_las_flechas_ni_el_tab_ni_el_esc(self):
         intento = intento_de("a{b}")
         pulsar(intento, "a", 0)
-        for nombre, instante in (("flecha", 100), ("tab", 200), ("esc", 300), ("otra", 400)):
+        for nombre, instante in (
+            ("flecha", 100),
+            ("tab", 200),
+            ("esc", 300),
+            ("otra", 400),
+        ):
             self.assertEqual(pulsar(intento, nombre, instante), "ignorada")
         pulsar(intento, "{", 1000)
         self.assertEqual(intento.intervalos["{"], [1000])
 
-    def test_in7_un_simbolo_acertado_justo_despues_de_un_fallo_cuenta_desde_ese_fallo(self):
+    def test_in7_un_simbolo_acertado_justo_despues_de_un_fallo_cuenta_desde_ese_fallo(
+        self,
+    ):
         intento = intento_de("a{")
         pulsar(intento, "a", 0)
-        pulsar(intento, "x", 300)                       # fallo en la posición del `{`
+        pulsar(intento, "x", 300)  # fallo en la posición del `{`
         pulsar(intento, "{", 900)
         self.assertEqual(intento.intervalos["{"], [600])
 
@@ -90,7 +116,7 @@ class PruebasDeLosIntervalos(CambiaAjustes):
     def test_in9_una_pausa_larga_suma_3_s_al_tiempo_activo_y_se_anota_con_el_tope(self):
         intento = intento_de("a{b")
         pulsar(intento, "a", 0)
-        pulsar(intento, "{", 75000)                     # una pausa de 75 s
+        pulsar(intento, "{", 75000)  # una pausa de 75 s
         self.assertEqual(intento.intervalos["{"], [60000])
         self.assertEqual(intento.activo_ms, ajustes.RECORTE_DE_PAUSA * 1000)
 
@@ -110,7 +136,9 @@ class PruebasDeLosIntervalos(CambiaAjustes):
         self.assertEqual(intento.intervalos["{"], [300, 150])
         self.assertEqual(intento.instante_anterior, 100)
 
-    def test_un_instante_anterior_a_la_pulsacion_anterior_no_da_un_intervalo_negativo(self):
+    def test_un_instante_anterior_a_la_pulsacion_anterior_no_da_un_intervalo_negativo(
+        self,
+    ):
         intento = intento_de("a{")
         intento.instante_anterior = 500
         anotar_intervalo(intento, "{", 400)
@@ -118,7 +146,6 @@ class PruebasDeLosIntervalos(CambiaAjustes):
 
 
 class PruebasDeAciertoYFallo(unittest.TestCase):
-
     def test_pu1_la_tecla_esperada_es_un_acierto_y_avanza(self):
         intento = intento_de("ab{")
         self.assertEqual(pulsar(intento, "a", 0), "acierto")
@@ -138,7 +165,9 @@ class PruebasDeAciertoYFallo(unittest.TestCase):
 
     def test_pu3_tres_equivocadas_en_la_misma_posicion_son_un_solo_fallo(self):
         intento = intento_de("{a")
-        self.assertEqual(pulsar_todas(intento, "xyz"), ["fallo", "fallo_repetido", "fallo_repetido"])
+        self.assertEqual(
+            pulsar_todas(intento, "xyz"), ["fallo", "fallo_repetido", "fallo_repetido"]
+        )
         self.assertEqual(sum(intento.fallos.values()), 1)
 
     def test_pu10_la_misma_tecla_equivocada_20_veces_es_un_fallo(self):
@@ -151,9 +180,26 @@ class PruebasDeAciertoYFallo(unittest.TestCase):
             with self.subTest(nombre):
                 intento = intento_de("a{")
                 pulsar(intento, "a", 100)
-                antes = (intento.posicion, set(intento.marcadas), dict(intento.aciertos), dict(intento.fallos), intento.instante_anterior, intento.acertados)
+                antes = (
+                    intento.posicion,
+                    set(intento.marcadas),
+                    dict(intento.aciertos),
+                    dict(intento.fallos),
+                    intento.instante_anterior,
+                    intento.acertados,
+                )
                 self.assertEqual(pulsar(intento, nombre, 900), "ignorada")
-                self.assertEqual((intento.posicion, intento.marcadas, intento.aciertos, intento.fallos, intento.instante_anterior, intento.acertados), antes)
+                self.assertEqual(
+                    (
+                        intento.posicion,
+                        intento.marcadas,
+                        intento.aciertos,
+                        intento.fallos,
+                        intento.instante_anterior,
+                        intento.acertados,
+                    ),
+                    antes,
+                )
 
     def test_pu5_tras_un_intro_el_cursor_queda_en_la_primera_columna_con_texto(self):
         intento = intento_de("if x:\n    return {}")
@@ -161,12 +207,14 @@ class PruebasDeAciertoYFallo(unittest.TestCase):
         self.assertEqual(intento.ejercicio.objetivo[intento.posicion], "r")
         self.assertEqual(intento.ejercicio.sangrias, [0, 4])
 
-    def test_pu6_un_caracter_cuando_tocaba_intro_y_un_intro_cuando_tocaba_un_caracter_son_fallos(self):
+    def test_pu6_un_caracter_cuando_tocaba_intro_y_un_intro_cuando_tocaba_un_caracter_son_fallos(
+        self,
+    ):
         intento = intento_de("ab\ncd")
         pulsar_todas(intento, "ab")
-        self.assertEqual(pulsar(intento, "x", 500), "fallo")           # tocaba el Intro
+        self.assertEqual(pulsar(intento, "x", 500), "fallo")  # tocaba el Intro
         intento = intento_de("ab\ncd")
-        self.assertEqual(pulsar(intento, "\n", 0), "fallo")            # tocaba la «a»
+        self.assertEqual(pulsar(intento, "\n", 0), "fallo")  # tocaba la «a»
         self.assertEqual(intento.marcadas, {0})
 
     def test_pu7_adelantarse_es_un_fallo_y_no_salta_nada(self):
@@ -193,8 +241,15 @@ class PruebasDeAciertoYFallo(unittest.TestCase):
         self.assertEqual(intento.posicion, 1)
 
     def test_cl4_se_clasifica_saltar_caracter_y_otra(self):
-        for tecla, clase in (("ctrl-n", "saltar"), ("a", "caracter"), ("\n", "caracter"), ("retroceso", "otra"), ("á", "caracter"),
-                             ("flecha", "otra"), ("esc", "otra")):
+        for tecla, clase in (
+            ("ctrl-n", "saltar"),
+            ("a", "caracter"),
+            ("\n", "caracter"),
+            ("retroceso", "otra"),
+            ("á", "caracter"),
+            ("flecha", "otra"),
+            ("esc", "otra"),
+        ):
             with self.subTest(tecla):
                 self.assertEqual(clasificar_evento(Evento(tecla, 0)), clase)
 
@@ -205,7 +260,6 @@ class PruebasDeAciertoYFallo(unittest.TestCase):
 
 
 class PruebasDelSalto(CambiaAjustes):
-
     def test_sa1_saltar_sin_haber_tecleado_nada_no_guarda_dato_de_salto(self):
         intento = intento_de("a{")
         self.assertEqual(pulsar(intento, "ctrl-n", 0), "salto")
@@ -217,7 +271,10 @@ class PruebasDelSalto(CambiaAjustes):
         intento = intento_de("ab{cd")
         pulsar_todas(intento, "ab", 0, 1000)
         pulsar(intento, "ctrl-n", 5000)
-        self.assertEqual(intento.salto, {"clase": "simbolo", "simbolo": "{", "espera": 4.0, "fallo_previo": False})
+        self.assertEqual(
+            intento.salto,
+            {"clase": "simbolo", "simbolo": "{", "espera": 4.0, "fallo_previo": False},
+        )
         self.assertEqual(intento.fallos, {})
         self.assertEqual(intento.aciertos, {})
 
@@ -238,11 +295,20 @@ class PruebasDelSalto(CambiaAjustes):
         pulsar(intento, "ctrl-n", 6000)
         self.assertEqual(intento.salto["espera"], 5.0)
 
-    def test_sa4_saltar_con_el_cursor_sobre_una_letra_guarda_la_clase_y_no_un_simbolo(self):
-        for texto, clase in (("ab", "letra"), ("a1", "digito"), ("a b", "espacio"), ("a\nb", "intro")):
+    def test_sa4_saltar_con_el_cursor_sobre_una_letra_guarda_la_clase_y_no_un_simbolo(
+        self,
+    ):
+        for texto, clase in (
+            ("ab", "letra"),
+            ("a1", "digito"),
+            ("a b", "espacio"),
+            ("a\nb", "intro"),
+        ):
             with self.subTest(clase):
                 intento = intento_de(texto)
-                posicion_del_salto = texto.replace("\n", "\n").index({"letra": "b", "digito": "1", "espacio": " ", "intro": "\n"}[clase])
+                posicion_del_salto = texto.replace("\n", "\n").index(
+                    {"letra": "b", "digito": "1", "espacio": " ", "intro": "\n"}[clase]
+                )
                 pulsar_todas(intento, texto[:posicion_del_salto], 0, 1000)
                 pulsar(intento, "ctrl-n", 9000)
                 self.assertEqual(intento.salto["clase"], clase)
@@ -256,7 +322,7 @@ class PruebasDelSalto(CambiaAjustes):
 
     def test_si_todavia_no_se_ha_acertado_ninguna_tecla_no_hay_espera(self):
         intento = intento_de("a{")
-        pulsar(intento, "x", 0)                          # se tecleó algo, pero ningún acierto
+        pulsar(intento, "x", 0)  # se tecleó algo, pero ningún acierto
         pulsar(intento, "ctrl-n", 5000)
         self.assertNotIn("espera", intento.salto)
         self.assertTrue(intento.salto["fallo_previo"])
@@ -267,9 +333,13 @@ class PruebasDelSalto(CambiaAjustes):
         pulsar(intento, "x", 100)
         pulsar(intento, "ctrl-n", 9000)
         self.assertTrue(intento.salto["fallo_previo"])
-        self.assertEqual(intento.fallos, {"{": 1})        # el fallo que ya estaba; el salto no suma otro
+        self.assertEqual(
+            intento.fallos, {"{": 1}
+        )  # el fallo que ya estaba; el salto no suma otro
 
-    def test_sa7_cambiar_la_tecla_para_saltar_salta_con_la_nueva_y_la_anterior_se_ignora(self):
+    def test_sa7_cambiar_la_tecla_para_saltar_salta_con_la_nueva_y_la_anterior_se_ignora(
+        self,
+    ):
         self.cambiar("TECLA_PARA_SALTAR", "ctrl-k")
         intento = intento_de("a{")
         self.assertEqual(pulsar(intento, "ctrl-n", 0), "ignorada")
@@ -286,7 +356,6 @@ class PruebasDelSalto(CambiaAjustes):
 
 
 class PruebasDeLasTeclasMuertas(unittest.TestCase):
-
     def test_tm4_llega_a_donde_se_esperaba_el_signo_es_un_fallo_y_no_avanza(self):
         intento = intento_de("a^b")
         pulsar(intento, "a", 0)
@@ -297,20 +366,32 @@ class PruebasDeLasTeclasMuertas(unittest.TestCase):
     def test_tm11_con_los_dos_espacios_todo_son_aciertos(self):
         intento = intento_de("a ^ b")
         respuestas = pulsar_todas(intento, ["a", " ", "^", " ", "b"])
-        self.assertEqual(respuestas, ["acierto", "acierto", "acierto", "acierto", "terminado"])
+        self.assertEqual(
+            respuestas, ["acierto", "acierto", "acierto", "acierto", "terminado"]
+        )
         self.assertEqual(intento.fallos, {})
 
-    def test_tm12_y_tm13_con_un_solo_espacio_el_fallo_es_de_la_posicion_del_espacio_y_no_del_signo(self):
+    def test_tm12_y_tm13_con_un_solo_espacio_el_fallo_es_de_la_posicion_del_espacio_y_no_del_signo(
+        self,
+    ):
         intento = intento_de("a ^ b")
         respuestas = pulsar_todas(intento, ["a", " ", "^", "b"])
         self.assertEqual(respuestas, ["acierto", "acierto", "acierto", "fallo"])
-        self.assertEqual(intento.marcadas, {3})                       # la posición del espacio, no la del `^`
+        self.assertEqual(
+            intento.marcadas, {3}
+        )  # la posición del espacio, no la del `^`
         self.assertEqual(intento.posicion, 3)
-        self.assertEqual(intento.fallos, {})                          # el espacio no es un símbolo, y el `^` no falló
+        self.assertEqual(
+            intento.fallos, {}
+        )  # el espacio no es un símbolo, y el `^` no falló
         self.assertEqual(intento.aciertos, {"^": 1})
-        self.assertEqual(pulsar_todas(intento, [" ", "b"], 1000), ["acierto", "terminado"])
+        self.assertEqual(
+            pulsar_todas(intento, [" ", "b"], 1000), ["acierto", "terminado"]
+        )
 
-    def test_tm10_la_misma_tecla_muerta_dos_veces_el_segundo_es_un_fallo_en_la_posicion_siguiente(self):
+    def test_tm10_la_misma_tecla_muerta_dos_veces_el_segundo_es_un_fallo_en_la_posicion_siguiente(
+        self,
+    ):
         intento = intento_de("a^b")
         pulsar(intento, "a", 0)
         self.assertEqual(pulsar(intento, "^", 100), "acierto")
@@ -324,7 +405,9 @@ class PruebasDeLasTeclasMuertas(unittest.TestCase):
         self.assertEqual(pulsar(intento, "retroceso", 500), "ignorada")
         self.assertEqual(intento.posicion, 2)
 
-    def test_tm9_un_signo_muerto_justo_antes_del_intro_es_un_acierto_y_el_intro_se_procesa_despues(self):
+    def test_tm9_un_signo_muerto_justo_antes_del_intro_es_un_acierto_y_el_intro_se_procesa_despues(
+        self,
+    ):
         intento = intento_de("a^\nb")
         pulsar(intento, "a", 0)
         self.assertEqual(pulsar(intento, "^", 500), "acierto")

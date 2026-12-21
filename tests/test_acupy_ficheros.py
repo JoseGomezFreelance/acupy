@@ -2,6 +2,7 @@
 """test_acupy_ficheros.py · cargar_textos y carpeta_de_datos: lo que toca ficheros.
 
 Cada prueba trabaja en una carpeta temporal que desaparece al acabar: no toca ningún fichero de quien las ejecuta."""
+
 import json
 import os
 import stat
@@ -11,10 +12,30 @@ from unittest import mock
 
 import acupy_ficheros
 import ajustes
-from acupy_ficheros import (cargar_ejercicios, cargar_textos, carpeta_de_datos, escribir_linea, leer_historial, leer_o_crear_sal,
-                            leer_texto_del_fichero, ruta_del_historial, se_puede_guardar)
-from acupy_nucleo import (Ejercicio, ErrorDeAcupy, Evento, FicheroIlegible, SinEjercicios, armar_linea, decidir_debiles, huella_de, nuevo_intento,
-                          procesar_evento, validar_linea)
+from acupy_ficheros import (
+    cargar_ejercicios,
+    cargar_textos,
+    carpeta_de_datos,
+    escribir_linea,
+    leer_historial,
+    leer_o_crear_sal,
+    leer_texto_del_fichero,
+    ruta_del_historial,
+    se_puede_guardar,
+)
+from acupy_nucleo import (
+    Ejercicio,
+    ErrorDeAcupy,
+    Evento,
+    FicheroIlegible,
+    SinEjercicios,
+    armar_linea,
+    decidir_debiles,
+    huella_de,
+    nuevo_intento,
+    procesar_evento,
+    validar_linea,
+)
 
 BUENO_A = "def media(valores):\n    return sum(valores) / len(valores)"
 BUENO_B = "cuentas = {}\ncuentas[clave] = cuentas.get(clave, 0) + 1"
@@ -22,7 +43,6 @@ BUENO_C = "for i in range(3):\n    print(i, [i])"
 
 
 class ConCarpeta(unittest.TestCase):
-
     def setUp(self):
         self.temporal = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporal.cleanup)
@@ -31,20 +51,27 @@ class ConCarpeta(unittest.TestCase):
         os.makedirs(self.textos)
 
     def escribir(self, nombre, contenido, binario=False):
-        with open(os.path.join(self.textos, nombre), "wb" if binario else "w", **({} if binario else {"encoding": "utf-8", "newline": ""})) as fichero:
+        with open(
+            os.path.join(self.textos, nombre),
+            "wb" if binario else "w",
+            **({} if binario else {"encoding": "utf-8", "newline": ""}),
+        ) as fichero:
             fichero.write(contenido)
 
 
 class PruebasDeCargarTextos(ConCarpeta):
-
-    def test_tx1_un_fichero_con_tres_ejercicios_da_tres_ejercicios_con_el_tema_del_fichero(self):
+    def test_tx1_un_fichero_con_tres_ejercicios_da_tres_ejercicios_con_el_tema_del_fichero(
+        self,
+    ):
         self.escribir("basicos.txt", f"{BUENO_A}\n---\n{BUENO_B}\n---\n{BUENO_C}\n")
         ejercicios, avisos = cargar_textos(self.datos)
         self.assertEqual([e.texto for e in ejercicios], [BUENO_A, BUENO_B, BUENO_C])
         self.assertEqual({e.tema for e in ejercicios}, {"basicos"})
         self.assertEqual(avisos, [])
 
-    def test_tx2_un_ejercicio_que_no_vale_da_un_aviso_con_fichero_numero_y_motivo_y_los_demas_se_cargan(self):
+    def test_tx2_un_ejercicio_que_no_vale_da_un_aviso_con_fichero_numero_y_motivo_y_los_demas_se_cargan(
+        self,
+    ):
         malo = "\n".join(f"x{n} = [{n}]" for n in range(ajustes.LINEAS_MAXIMAS + 1))
         self.escribir("mezcla.txt", f"{BUENO_A}\n---\n{malo}\n---\n{BUENO_B}\n")
         ejercicios, avisos = cargar_textos(self.datos)
@@ -53,14 +80,24 @@ class PruebasDeCargarTextos(ConCarpeta):
         self.assertTrue(avisos[0].startswith("mezcla.txt · ejercicio 2: "))
         self.assertIn("líneas", avisos[0])
 
-    def test_tx10_dos_ejercicios_identicos_se_cargan_una_vez_y_el_repetido_da_un_aviso_con_su_fichero_y_numero(self):
+    def test_tx10_dos_ejercicios_identicos_se_cargan_una_vez_y_el_repetido_da_un_aviso_con_su_fichero_y_numero(
+        self,
+    ):
         self.escribir("a.txt", f"{BUENO_A}\n---\n{BUENO_A}\n")
         self.escribir("b.txt", f"{BUENO_A}\n---\n{BUENO_B}\n")
         ejercicios, avisos = cargar_textos(self.datos)
         self.assertEqual([e.texto for e in ejercicios], [BUENO_A, BUENO_B])
-        self.assertEqual(avisos, ["a.txt · ejercicio 2: ya está en a.txt", "b.txt · ejercicio 1: ya está en a.txt"])
+        self.assertEqual(
+            avisos,
+            [
+                "a.txt · ejercicio 2: ya está en a.txt",
+                "b.txt · ejercicio 1: ya está en a.txt",
+            ],
+        )
 
-    def test_el_mismo_ejercicio_en_dos_ficheros_gana_el_primero_por_nombre_con_su_tema_y_avisa_del_otro(self):
+    def test_el_mismo_ejercicio_en_dos_ficheros_gana_el_primero_por_nombre_con_su_tema_y_avisa_del_otro(
+        self,
+    ):
         """Un ejercicio repetido: está en bucles.txt y en cadenas.txt. Se crea primero el segundo, para que no cuente el orden de creación."""
         self.escribir("cadenas.txt", BUENO_A)
         self.escribir("bucles.txt", BUENO_A)
@@ -68,13 +105,17 @@ class PruebasDeCargarTextos(ConCarpeta):
         self.assertEqual([(e.texto, e.tema) for e in ejercicios], [(BUENO_A, "bucles")])
         self.assertEqual(avisos, ["cadenas.txt · ejercicio 1: ya está en bucles.txt"])
 
-    def test_el_aviso_de_repetido_lleva_el_numero_del_ejercicio_descartado_dentro_de_su_fichero(self):
+    def test_el_aviso_de_repetido_lleva_el_numero_del_ejercicio_descartado_dentro_de_su_fichero(
+        self,
+    ):
         self.escribir("a.txt", BUENO_A)
         self.escribir("b.txt", f"{BUENO_B}\n---\n{BUENO_C}\n---\n{BUENO_A}\n")
         _, avisos = cargar_textos(self.datos)
         self.assertEqual(avisos, ["b.txt · ejercicio 3: ya está en a.txt"])
 
-    def test_un_ejercicio_repetido_no_impide_cargar_los_demas_ni_se_confunde_con_uno_que_no_vale(self):
+    def test_un_ejercicio_repetido_no_impide_cargar_los_demas_ni_se_confunde_con_uno_que_no_vale(
+        self,
+    ):
         malo = "sin simbolos aqui"
         self.escribir("a.txt", f"{BUENO_A}\n---\n{malo}\n---\n{BUENO_A}\n")
         ejercicios, avisos = cargar_textos(self.datos)
@@ -108,7 +149,9 @@ class PruebasDeCargarTextos(ConCarpeta):
         self.assertEqual(avisos, ["latin1.txt: no es UTF-8."])
 
     def test_tx12_un_fichero_de_mas_de_1_MiB_da_aviso_y_no_se_lee_entero(self):
-        self.escribir("enorme.txt", b"x" * (ajustes.TAMANO_MAXIMO_DEL_FICHERO + 1), binario=True)
+        self.escribir(
+            "enorme.txt", b"x" * (ajustes.TAMANO_MAXIMO_DEL_FICHERO + 1), binario=True
+        )
         self.escribir("bueno.txt", BUENO_A)
         ejercicios, avisos = cargar_textos(self.datos)
         self.assertEqual(len(ejercicios), 1)
@@ -116,7 +159,9 @@ class PruebasDeCargarTextos(ConCarpeta):
         self.assertIn("enorme.txt", avisos[0])
         self.assertIn("1 MiB", avisos[0])
 
-    def test_tx13_ningun_ejercicio_valido_lanza_SinEjercicios_y_dice_donde_van_los_textos(self):
+    def test_tx13_ningun_ejercicio_valido_lanza_SinEjercicios_y_dice_donde_van_los_textos(
+        self,
+    ):
         self.escribir("malo.txt", "esto no es python valido y no tiene simbolos")
         with self.assertRaises(SinEjercicios) as contexto:
             cargar_textos(self.datos)
@@ -142,15 +187,25 @@ class PruebasDeCargarTextos(ConCarpeta):
         with self.assertRaises(SinEjercicios):
             cargar_textos(self.datos)
 
-    def test_tx16_los_ejercicios_salen_en_el_orden_de_los_nombres_de_fichero_y_no_en_el_de_creacion(self):
-        for nombre, texto in (("b.txt", BUENO_B), ("c.txt", BUENO_C), ("a.txt", BUENO_A)):
+    def test_tx16_los_ejercicios_salen_en_el_orden_de_los_nombres_de_fichero_y_no_en_el_de_creacion(
+        self,
+    ):
+        for nombre, texto in (
+            ("b.txt", BUENO_B),
+            ("c.txt", BUENO_C),
+            ("a.txt", BUENO_A),
+        ):
             self.escribir(nombre, texto)
         ejercicios, _ = cargar_textos(self.datos)
         self.assertEqual([e.tema for e in ejercicios], ["a", "b", "c"])
 
     def test_tx16_el_orden_no_depende_de_lo_que_devuelva_el_sistema(self):
         """os.listdir devuelve los nombres en el orden que quiera: aquí se le obliga a devolverlos del revés."""
-        for nombre, texto in (("a.txt", BUENO_A), ("b.txt", BUENO_B), ("c.txt", BUENO_C)):
+        for nombre, texto in (
+            ("a.txt", BUENO_A),
+            ("b.txt", BUENO_B),
+            ("c.txt", BUENO_C),
+        ):
             self.escribir(nombre, texto)
         verdadero = os.listdir
         os.listdir = lambda ruta: sorted(verdadero(ruta), reverse=True)
@@ -199,10 +254,14 @@ class PruebasDelRespaldoAlosTextosDeSerie(unittest.TestCase):
 
     def escribir(self, carpeta, nombre, contenido):
         os.makedirs(os.path.join(carpeta, "textos"), exist_ok=True)
-        with open(os.path.join(carpeta, "textos", nombre), "w", encoding="utf-8") as fichero:
+        with open(
+            os.path.join(carpeta, "textos", nombre), "w", encoding="utf-8"
+        ) as fichero:
             fichero.write(contenido)
 
-    def test_sin_carpeta_de_textos_usa_los_de_serie_y_lo_dice_con_la_carpeta_donde_poner_los_suyos(self):
+    def test_sin_carpeta_de_textos_usa_los_de_serie_y_lo_dice_con_la_carpeta_donde_poner_los_suyos(
+        self,
+    ):
         ejercicios, avisos = cargar_ejercicios(self.usuario, self.serie)
         self.assertEqual([e.texto for e in ejercicios], [BUENO_A, BUENO_B])
         self.assertEqual({e.tema for e in ejercicios}, {"ejemplos"})
@@ -214,8 +273,15 @@ class PruebasDelRespaldoAlosTextosDeSerie(unittest.TestCase):
         self.assertEqual(len(ejercicios), 2)
         self.assertEqual(avisos, [self.nota])
 
-    def test_con_carpeta_pero_sin_un_solo_ejercicio_valido_usa_los_de_serie_y_dice_por_que_no_valen_los_suyos(self):
-        self.escribir(self.usuario, "mios.txt", "esto no tiene simbolos\n---\n" + "\n".join(f"x{n} = [{n}]" for n in range(7)))
+    def test_con_carpeta_pero_sin_un_solo_ejercicio_valido_usa_los_de_serie_y_dice_por_que_no_valen_los_suyos(
+        self,
+    ):
+        self.escribir(
+            self.usuario,
+            "mios.txt",
+            "esto no tiene simbolos\n---\n"
+            + "\n".join(f"x{n} = [{n}]" for n in range(7)),
+        )
         ejercicios, avisos = cargar_ejercicios(self.usuario, self.serie)
         self.assertEqual([e.tema for e in ejercicios], ["ejemplos", "ejemplos"])
         self.assertEqual(avisos[0], self.nota)
@@ -231,14 +297,18 @@ class PruebasDelRespaldoAlosTextosDeSerie(unittest.TestCase):
         self.assertEqual(len(ejercicios), 2)
         self.assertEqual(avisos, [self.nota, "latin1.txt: no es UTF-8."])
 
-    def test_con_ejercicios_validos_del_usuario_no_se_toca_lo_de_serie_ni_se_dice_nada(self):
+    def test_con_ejercicios_validos_del_usuario_no_se_toca_lo_de_serie_ni_se_dice_nada(
+        self,
+    ):
         self.escribir(self.usuario, "mios.txt", BUENO_C)
         ejercicios, avisos = cargar_ejercicios(self.usuario, self.serie)
         self.assertEqual([e.texto for e in ejercicios], [BUENO_C])
         self.assertEqual({e.tema for e in ejercicios}, {"mios"})
         self.assertEqual(avisos, [])
 
-    def test_un_solo_ejercicio_valido_del_usuario_basta_aunque_los_demas_no_valgan(self):
+    def test_un_solo_ejercicio_valido_del_usuario_basta_aunque_los_demas_no_valgan(
+        self,
+    ):
         self.escribir(self.usuario, "mios.txt", f"sin simbolos aqui\n---\n{BUENO_C}\n")
         ejercicios, avisos = cargar_ejercicios(self.usuario, self.serie)
         self.assertEqual([e.texto for e in ejercicios], [BUENO_C])
@@ -250,7 +320,9 @@ class PruebasDelRespaldoAlosTextosDeSerie(unittest.TestCase):
         ejercicios, _ = cargar_ejercicios(self.usuario, self.serie)
         self.assertNotIn(BUENO_A, [e.texto for e in ejercicios])
 
-    def test_si_los_de_serie_tampoco_valen_lanza_SinEjercicios_con_la_carpeta_del_usuario_y_sus_avisos(self):
+    def test_si_los_de_serie_tampoco_valen_lanza_SinEjercicios_con_la_carpeta_del_usuario_y_sus_avisos(
+        self,
+    ):
         self.escribir(self.usuario, "mios.txt", "sin simbolos aqui")
         os.remove(os.path.join(self.serie, "textos", "ejemplos.txt"))
         with self.assertRaises(SinEjercicios) as contexto:
@@ -258,9 +330,13 @@ class PruebasDelRespaldoAlosTextosDeSerie(unittest.TestCase):
         self.assertIn(os.path.join(self.usuario, "textos"), str(contexto.exception))
         self.assertEqual(len(contexto.exception.avisos), 1)
 
-    def test_si_no_hay_carpeta_de_serie_lanza_SinEjercicios_diciendo_donde_van_los_del_usuario(self):
+    def test_si_no_hay_carpeta_de_serie_lanza_SinEjercicios_diciendo_donde_van_los_del_usuario(
+        self,
+    ):
         with self.assertRaises(SinEjercicios) as contexto:
-            cargar_ejercicios(self.usuario, os.path.join(self.temporal.name, "no-existe"))
+            cargar_ejercicios(
+                self.usuario, os.path.join(self.temporal.name, "no-existe")
+            )
         self.assertIn(os.path.join(self.usuario, "textos"), str(contexto.exception))
 
     def contar_lecturas(self):
@@ -276,7 +352,9 @@ class PruebasDelRespaldoAlosTextosDeSerie(unittest.TestCase):
         self.addCleanup(setattr, acupy_ficheros, "leer_texto_del_fichero", verdadera)
         return lecturas
 
-    def test_si_la_carpeta_de_datos_es_la_de_serie_y_no_vale_se_lee_una_sola_vez_cada_fichero(self):
+    def test_si_la_carpeta_de_datos_es_la_de_serie_y_no_vale_se_lee_una_sola_vez_cada_fichero(
+        self,
+    ):
         """Si la carpeta de datos fuera el propio proyecto, reintentar con lo mismo sería leer los ficheros dos veces."""
         self.escribir(self.serie, "malo.txt", "sin simbolos aqui")
         os.remove(os.path.join(self.serie, "textos", "ejemplos.txt"))
@@ -291,8 +369,11 @@ class PruebasDelRespaldoAlosTextosDeSerie(unittest.TestCase):
         os.remove(os.path.join(self.serie, "textos", "ejemplos.txt"))
         enlace = os.path.join(self.temporal.name, "enlace")
         os.symlink(self.serie, enlace)
-        for nombre, otra in (("con .. dentro", os.path.join(self.serie, "textos", "..")), ("un enlace simbólico", enlace),
-                             ("con una barra al final", self.serie + os.sep)):
+        for nombre, otra in (
+            ("con .. dentro", os.path.join(self.serie, "textos", "..")),
+            ("un enlace simbólico", enlace),
+            ("con una barra al final", self.serie + os.sep),
+        ):
             with self.subTest(nombre):
                 lecturas = self.contar_lecturas()
                 with self.assertRaises(SinEjercicios):
@@ -323,23 +404,40 @@ class PruebasDelRespaldoAlosTextosDeSerie(unittest.TestCase):
         otra = os.path.join(self.temporal.name, "otra")
         os.makedirs(otra)
         _, avisos = cargar_ejercicios(otra, self.serie)
-        self.assertEqual(avisos, [f"practicando con los ejemplos; tus textos van en {os.path.join(otra, 'textos')}"])
+        self.assertEqual(
+            avisos,
+            [
+                f"practicando con los ejemplos; tus textos van en {os.path.join(otra, 'textos')}"
+            ],
+        )
 
     def test_no_escribe_nada_ni_en_la_carpeta_del_usuario_ni_en_la_de_serie(self):
-        antes = (sorted(os.listdir(self.usuario)), sorted(os.listdir(os.path.join(self.serie, "textos"))))
+        antes = (
+            sorted(os.listdir(self.usuario)),
+            sorted(os.listdir(os.path.join(self.serie, "textos"))),
+        )
         cargar_ejercicios(self.usuario, self.serie)
-        self.assertEqual((sorted(os.listdir(self.usuario)), sorted(os.listdir(os.path.join(self.serie, "textos")))), antes)
+        self.assertEqual(
+            (
+                sorted(os.listdir(self.usuario)),
+                sorted(os.listdir(os.path.join(self.serie, "textos"))),
+            ),
+            antes,
+        )
 
 
 class PruebasDeLeerTextoDelFichero(ConCarpeta):
-
     def test_lee_un_fichero_utf8(self):
         self.escribir("a.txt", "x = [1]\n")
-        self.assertEqual(leer_texto_del_fichero(os.path.join(self.textos, "a.txt")), "x = [1]\n")
+        self.assertEqual(
+            leer_texto_del_fichero(os.path.join(self.textos, "a.txt")), "x = [1]\n"
+        )
 
     def test_un_bom_al_principio_no_llega_al_texto(self):
         self.escribir("bom.txt", "\ufeffx = [1]\n")
-        self.assertEqual(leer_texto_del_fichero(os.path.join(self.textos, "bom.txt")), "x = [1]\n")
+        self.assertEqual(
+            leer_texto_del_fichero(os.path.join(self.textos, "bom.txt")), "x = [1]\n"
+        )
 
     def test_un_fichero_que_no_existe_lanza_FicheroIlegible_con_su_nombre(self):
         with self.assertRaises(FicheroIlegible) as contexto:
@@ -351,21 +449,29 @@ class PruebasDeLeerTextoDelFichero(ConCarpeta):
             leer_texto_del_fichero(os.path.join(self.textos, "fantasma.txt"))
 
     def test_el_limite_de_tamano_vale_exactamente(self):
-        self.escribir("justo.txt", b"x" * ajustes.TAMANO_MAXIMO_DEL_FICHERO, binario=True)
-        self.assertEqual(len(leer_texto_del_fichero(os.path.join(self.textos, "justo.txt"))), ajustes.TAMANO_MAXIMO_DEL_FICHERO)
+        self.escribir(
+            "justo.txt", b"x" * ajustes.TAMANO_MAXIMO_DEL_FICHERO, binario=True
+        )
+        self.assertEqual(
+            len(leer_texto_del_fichero(os.path.join(self.textos, "justo.txt"))),
+            ajustes.TAMANO_MAXIMO_DEL_FICHERO,
+        )
 
 
 class PruebasDeLaCarpetaDeDatos(unittest.TestCase):
-
     def test_es_data_dentro_de_la_carpeta_del_programa(self):
-        self.assertEqual(carpeta_de_datos("/programa"), os.path.join("/programa", "data"))
+        self.assertEqual(
+            carpeta_de_datos("/programa"), os.path.join("/programa", "data")
+        )
 
     def test_siempre_es_una_ruta_absoluta(self):
         self.assertTrue(os.path.isabs(carpeta_de_datos(".")))
 
     def test_no_sale_de_la_carpeta_del_programa(self):
         with tempfile.TemporaryDirectory() as temporal:
-            self.assertEqual(os.path.dirname(carpeta_de_datos(temporal)), os.path.abspath(temporal))
+            self.assertEqual(
+                os.path.dirname(carpeta_de_datos(temporal)), os.path.abspath(temporal)
+            )
 
     def test_no_crea_la_carpeta(self):
         with tempfile.TemporaryDirectory() as temporal:
@@ -373,13 +479,21 @@ class PruebasDeLaCarpetaDeDatos(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(temporal, "data")))
 
 
-
 # ============================================================ el historial y la sal
+
 
 def una_linea(**cambios):
     """Una línea de historial válida, con los cambios que se pidan."""
-    linea = {"version": 1, "fecha": "2026-01-01T12:00:00Z", "huella": "09243c1076c4", "caracteres": 93, "ppm": 41.2, "precision": 0.964, "activo": 38.5,
-             "simbolos": {"(": {"aciertos": 3, "fallos": 1, "intervalos": [124, 239, 284]}}}
+    linea = {
+        "version": 1,
+        "fecha": "2026-01-01T12:00:00Z",
+        "huella": "09243c1076c4",
+        "caracteres": 93,
+        "ppm": 41.2,
+        "precision": 0.964,
+        "activo": 38.5,
+        "simbolos": {"(": {"aciertos": 3, "fallos": 1, "intervalos": [124, 239, 284]}},
+    }
     linea.update(cambios)
     return linea
 
@@ -388,7 +502,7 @@ def tecleada(texto, tecleado=None):
     """Un Intento de `texto` con lo tecleado (por defecto, todo): cada tecla 200 ms después de la anterior."""
     intento = nuevo_intento(Ejercicio(texto, "t"))
     instante = 0
-    for caracter in (texto.replace("\n    ", "\n") if tecleado is None else tecleado):
+    for caracter in texto.replace("\n    ", "\n") if tecleado is None else tecleado:
         procesar_evento(intento, Evento(caracter, instante))
         instante += 200
     return intento
@@ -424,28 +538,54 @@ class PruebasDeLeerElHistorial(EnUnaCarpeta):
         self.escribir_bytes(("\n".join(json.dumps(l) for l in lineas) + "\n").encode())
         self.assertEqual(leer_historial(self.ruta), (lineas, 0))
 
-    def test_una_linea_que_no_se_entiende_se_salta_y_se_cuenta_y_las_buenas_se_leen(self):
-        contenido = json.dumps(una_linea(huella="a" * 12)) + "\nesto no es json\n" + json.dumps(una_linea(huella="b" * 12)) + "\n"
+    def test_una_linea_que_no_se_entiende_se_salta_y_se_cuenta_y_las_buenas_se_leen(
+        self,
+    ):
+        contenido = (
+            json.dumps(una_linea(huella="a" * 12))
+            + "\nesto no es json\n"
+            + json.dumps(una_linea(huella="b" * 12))
+            + "\n"
+        )
         self.escribir_bytes(contenido.encode())
         lineas, saltadas = leer_historial(self.ruta)
         self.assertEqual([l["huella"] for l in lineas], ["a" * 12, "b" * 12])
         self.assertEqual(saltadas, 1)
 
     def test_cada_motivo_de_linea_rota_se_salta_sin_abortar(self):
-        rotas = ['{"version":1,"fecha":"2026', "[]", "3", '{"version":2,"fecha":"x","huella":"h","caracteres":1,"simbolos":{}}',
-                 json.dumps({k: v for k, v in una_linea().items() if k != "huella"}), json.dumps(una_linea(precision=3)),
-                 json.dumps(una_linea(simbolos={"a": {"aciertos": 1, "fallos": 0, "intervalos": []}})), "[" * 100000]
-        self.escribir_bytes(("\n".join(rotas) + "\n" + json.dumps(una_linea()) + "\n").encode())
+        rotas = [
+            '{"version":1,"fecha":"2026',
+            "[]",
+            "3",
+            '{"version":2,"fecha":"x","huella":"h","caracteres":1,"simbolos":{}}',
+            json.dumps({k: v for k, v in una_linea().items() if k != "huella"}),
+            json.dumps(una_linea(precision=3)),
+            json.dumps(
+                una_linea(
+                    simbolos={"a": {"aciertos": 1, "fallos": 0, "intervalos": []}}
+                )
+            ),
+            "[" * 100000,
+        ]
+        self.escribir_bytes(
+            ("\n".join(rotas) + "\n" + json.dumps(una_linea()) + "\n").encode()
+        )
         lineas, saltadas = leer_historial(self.ruta)
         self.assertEqual(len(lineas), 1)
         self.assertEqual(saltadas, len(rotas))
 
     def test_una_linea_que_no_es_utf8_se_salta(self):
-        self.escribir_bytes(b'{"version":1,"fecha":"\xff\xfe"}\n' + json.dumps(una_linea()).encode() + b"\n")
+        self.escribir_bytes(
+            b'{"version":1,"fecha":"\xff\xfe"}\n'
+            + json.dumps(una_linea()).encode()
+            + b"\n"
+        )
         self.assertEqual(leer_historial(self.ruta)[1], 1)
 
     def test_una_linea_cortada_al_final_se_salta_y_se_cuenta(self):
-        self.escribir_bytes(json.dumps(una_linea()).encode() + b"\n" + b'{"version":1,"fecha":"2026-01')
+        self.escribir_bytes(
+            json.dumps(una_linea()).encode() + b"\n" + b'{"version":1,"fecha":"2026-01'
+        )
         lineas, saltadas = leer_historial(self.ruta)
         self.assertEqual((len(lineas), saltadas), (1, 1))
 
@@ -464,7 +604,7 @@ class PruebasDeLeerElHistorial(EnUnaCarpeta):
         self.assertEqual(self.leer_bytes(), contenido)
 
     def test_si_existe_y_no_se_puede_leer_lanza_FicheroIlegible(self):
-        os.mkdir(self.ruta)                                          # un directorio con ese nombre: abrirlo para leer falla
+        os.mkdir(self.ruta)  # un directorio con ese nombre: abrirlo para leer falla
         with self.assertRaises(FicheroIlegible) as contexto:
             leer_historial(self.ruta)
         self.assertIn("historial.jsonl", str(contexto.exception))
@@ -501,8 +641,14 @@ class PruebasDeEscribirUnaLinea(EnUnaCarpeta):
         self.assertEqual(escribir_linea(ruta, una_linea()), (True, ""))
         self.assertTrue(os.path.exists(ruta))
 
-    def test_si_el_fichero_acababa_a_media_linea_el_salto_va_delante_y_la_cortada_se_salta(self):
-        self.escribir_bytes(json.dumps(una_linea(huella="a" * 12)).encode() + b"\n" + b'{"version":1,"fec')
+    def test_si_el_fichero_acababa_a_media_linea_el_salto_va_delante_y_la_cortada_se_salta(
+        self,
+    ):
+        self.escribir_bytes(
+            json.dumps(una_linea(huella="a" * 12)).encode()
+            + b"\n"
+            + b'{"version":1,"fec'
+        )
         escribir_linea(self.ruta, una_linea(huella="b" * 12))
         lineas, saltadas = leer_historial(self.ruta)
         self.assertEqual([l["huella"] for l in lineas], ["a" * 12, "b" * 12])
@@ -516,18 +662,24 @@ class PruebasDeEscribirUnaLinea(EnUnaCarpeta):
     def test_si_no_se_puede_escribir_devuelve_false_y_el_motivo_y_no_lanza(self):
         fichero = os.path.join(self.carpeta, "soy-un-fichero")
         self.escribir_bytes(b"x", fichero)
-        hecho, motivo = escribir_linea(os.path.join(fichero, "acupy", "historial.jsonl"), una_linea())
+        hecho, motivo = escribir_linea(
+            os.path.join(fichero, "acupy", "historial.jsonl"), una_linea()
+        )
         self.assertFalse(hecho)
         self.assertTrue(motivo)
 
     def test_si_escribe_solo_una_parte_devuelve_false(self):
         verdadera = os.write
-        with mock.patch("os.write", side_effect=lambda fd, datos: verdadera(fd, datos[:5])):
+        with mock.patch(
+            "os.write", side_effect=lambda fd, datos: verdadera(fd, datos[:5])
+        ):
             hecho, motivo = escribir_linea(self.ruta, una_linea())
         self.assertFalse(hecho)
         self.assertIn("una parte", motivo)
 
-    def test_ec1_un_ctrl_c_justo_antes_de_escribir_deja_el_fichero_como_estaba_y_sigue_subiendo(self):
+    def test_ec1_un_ctrl_c_justo_antes_de_escribir_deja_el_fichero_como_estaba_y_sigue_subiendo(
+        self,
+    ):
         escribir_linea(self.ruta, una_linea(huella="a" * 12))
         antes = self.leer_bytes()
         with mock.patch("os.write", side_effect=KeyboardInterrupt):
@@ -544,9 +696,17 @@ class PruebasDeEscribirUnaLinea(EnUnaCarpeta):
     def test_cierra_el_fichero_aunque_llegue_una_interrupcion(self):
         abiertos = []
         verdadero_open, verdadero_close = os.open, os.close
-        with mock.patch("os.open", side_effect=lambda *a, **k: abiertos.append(verdadero_open(*a, **k)) or abiertos[-1]):
+        with mock.patch(
+            "os.open",
+            side_effect=lambda *a, **k: (
+                abiertos.append(verdadero_open(*a, **k)) or abiertos[-1]
+            ),
+        ):
             cerrados = []
-            with mock.patch("os.close", side_effect=lambda fd: cerrados.append(fd) or verdadero_close(fd)):
+            with mock.patch(
+                "os.close",
+                side_effect=lambda fd: cerrados.append(fd) or verdadero_close(fd),
+            ):
                 with mock.patch("os.write", side_effect=KeyboardInterrupt):
                     with self.assertRaises(KeyboardInterrupt):
                         escribir_linea(self.ruta, una_linea())
@@ -554,11 +714,15 @@ class PruebasDeEscribirUnaLinea(EnUnaCarpeta):
 
 
 class PruebasDeLaSal(EnUnaCarpeta):
-    def test_la_primera_vez_se_crea_de_32_hexadecimales_con_permisos_solo_para_quien_practica(self):
+    def test_la_primera_vez_se_crea_de_32_hexadecimales_con_permisos_solo_para_quien_practica(
+        self,
+    ):
         sal = leer_o_crear_sal(self.carpeta)
         self.assertEqual(len(sal), ajustes.LARGO_DE_LA_SAL)
         self.assertTrue(all(c in "0123456789abcdef" for c in sal))
-        self.assertEqual(stat.S_IMODE(os.stat(os.path.join(self.carpeta, "sal")).st_mode), 0o600)
+        self.assertEqual(
+            stat.S_IMODE(os.stat(os.path.join(self.carpeta, "sal")).st_mode), 0o600
+        )
 
     def test_despues_se_reutiliza(self):
         self.assertEqual(leer_o_crear_sal(self.carpeta), leer_o_crear_sal(self.carpeta))
@@ -597,7 +761,9 @@ class PruebasDeSePuedeGuardar(EnUnaCarpeta):
         self.assertTrue(se_puede_guardar(self.carpeta))
 
     def test_una_que_no_existe_pero_cuya_carpeta_madre_se_puede_escribir(self):
-        self.assertTrue(se_puede_guardar(os.path.join(self.carpeta, "no", "existe", "todavia")))
+        self.assertTrue(
+            se_puede_guardar(os.path.join(self.carpeta, "no", "existe", "todavia"))
+        )
 
     def test_una_carpeta_que_cuelga_de_un_fichero_no_se_puede(self):
         fichero = os.path.join(self.carpeta, "fichero")
@@ -619,7 +785,11 @@ class PruebasDeLaIdaYVueltaDelHistorial(EnUnaCarpeta):
 
     def test_hi1_una_linea_completa_ida_y_vuelta(self):
         intento = tecleada("x = {1: 2}\ny = [3, 4]")
-        linea = armar_linea(intento, huella_de("x = {1: 2}\ny = [3, 4]", "ab" * 16), "2026-01-02T12:00:00Z")
+        linea = armar_linea(
+            intento,
+            huella_de("x = {1: 2}\ny = [3, 4]", "ab" * 16),
+            "2026-01-02T12:00:00Z",
+        )
         self.assertEqual(escribir_linea(self.ruta, linea), (True, ""))
         lineas, saltadas = leer_historial(self.ruta)
         self.assertEqual(lineas, [linea])
@@ -639,23 +809,36 @@ class PruebasDeLaIdaYVueltaDelHistorial(EnUnaCarpeta):
     def test_hi3_varias_sesiones_seguidas_se_leen_en_el_orden_en_que_se_guardaron(self):
         huellas = []
         for n in range(5):
-            linea = armar_linea(tecleada("x = {1: 2}\ny = [3, 4]"), f"{n:012d}", f"2026-01-02T12:3{n}:00Z")
+            linea = armar_linea(
+                tecleada("x = {1: 2}\ny = [3, 4]"),
+                f"{n:012d}",
+                f"2026-01-02T12:3{n}:00Z",
+            )
             huellas.append(linea["huella"])
             escribir_linea(self.ruta, linea)
         self.assertEqual([l["huella"] for l in leer_historial(self.ruta)[0]], huellas)
 
-    def test_hi4_lo_leido_decide_los_debiles_con_los_mismos_ajustes_que_lo_guardado(self):
+    def test_hi4_lo_leido_decide_los_debiles_con_los_mismos_ajustes_que_lo_guardado(
+        self,
+    ):
         for _ in range(3):
             intento = tecleada("a @ b @ c @ d")
-            intento.aciertos["@"], intento.fallos["@"] = 2, 6      # 3 líneas x 8 apariciones = 24 ≥ MINIMO_DE_APARICIONES, 75 % de fallos
-            escribir_linea(self.ruta, armar_linea(intento, "0" * 12, "2026-01-02T11:30:00Z"))
+            intento.aciertos["@"], intento.fallos["@"] = (
+                2,
+                6,
+            )  # 3 líneas x 8 apariciones = 24 ≥ MINIMO_DE_APARICIONES, 75 % de fallos
+            escribir_linea(
+                self.ruta, armar_linea(intento, "0" * 12, "2026-01-02T11:30:00Z")
+            )
         lineas, _ = leer_historial(self.ruta)
         _, debiles = decidir_debiles(lineas)
         self.assertEqual(debiles, {"@"})
 
     def test_hi5_el_fichero_no_guarda_lo_tecleado(self):
         intento = tecleada("x = {1: 2}\ny = [3, 4]")
-        escribir_linea(self.ruta, armar_linea(intento, "0" * 12, "2026-01-02T11:30:00Z"))
+        escribir_linea(
+            self.ruta, armar_linea(intento, "0" * 12, "2026-01-02T11:30:00Z")
+        )
         contenido = self.leer_bytes().decode()
         self.assertNotIn("{1: 2}", contenido)
         self.assertNotIn("y = [3", contenido)

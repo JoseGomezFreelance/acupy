@@ -3,6 +3,7 @@
 
 SA3k es la que importa: el símbolo del salto casi nunca está en `simbolos` (el cursor estaba delante de él), y
 `observaciones[simbolo]["fallos"] += 1` da KeyError justo en el caso que importa."""
+
 import copy
 import unittest
 
@@ -42,8 +43,9 @@ class CambiaAjustes(unittest.TestCase):
 
 
 class PruebasDelFalloDelSalto(CambiaAjustes):
-
-    def test_sa3a_un_salto_de_5_s_sobre_un_simbolo_con_el_ajuste_en_3_s_cuenta_un_fallo_y_una_aparicion(self):
+    def test_sa3a_un_salto_de_5_s_sobre_un_simbolo_con_el_ajuste_en_3_s_cuenta_un_fallo_y_una_aparicion(
+        self,
+    ):
         observaciones = observaciones_de(linea(salto=salto_de(espera=5.0)))
         self.assertEqual(observaciones["{"]["fallos"], 1)
         self.assertEqual(apariciones(observaciones["{"]), 1)
@@ -52,23 +54,37 @@ class PruebasDelFalloDelSalto(CambiaAjustes):
         self.assertNotIn("{", observaciones_de(linea(salto=salto_de(espera=1.0))))
 
     def test_sa3c_con_un_fallo_previo_sigue_habiendo_uno_solo(self):
-        observaciones = observaciones_de(linea({"{": simbolo(aciertos=0, fallos=1)}, salto_de(espera=5.0, fallo_previo=True)))
+        observaciones = observaciones_de(
+            linea(
+                {"{": simbolo(aciertos=0, fallos=1)},
+                salto_de(espera=5.0, fallo_previo=True),
+            )
+        )
         self.assertEqual(observaciones["{"]["fallos"], 1)
         self.assertEqual(apariciones(observaciones["{"]), 1)
 
     def test_sa3d_sobre_una_letra_un_digito_un_espacio_o_un_intro_no_hay_fallo(self):
         for clase in ("letra", "digito", "espacio", "intro"):
             with self.subTest(clase):
-                self.assertEqual(observaciones_de(linea(salto=salto_de(clase=clase, espera=5.0))), {})
+                self.assertEqual(
+                    observaciones_de(linea(salto=salto_de(clase=clase, espera=5.0))), {}
+                )
 
     def test_sa3e_con_una_espera_exactamente_igual_al_ajuste_no_hay_fallo(self):
-        self.assertNotIn("{", observaciones_de(linea(salto=salto_de(espera=float(ajustes.ESPERA_PARA_DAR_POR_PERDIDO)))))
+        self.assertNotIn(
+            "{",
+            observaciones_de(
+                linea(salto=salto_de(espera=float(ajustes.ESPERA_PARA_DAR_POR_PERDIDO)))
+            ),
+        )
 
     def test_sa3g_con_el_ajuste_en_5_s_un_salto_de_4_s_ya_no_cuenta(self):
         self.cambiar("ESPERA_PARA_DAR_POR_PERDIDO", 5)
         self.assertNotIn("{", observaciones_de(linea(salto=salto_de(espera=4.0))))
 
-    def test_sa3i_reclasificacion_el_mismo_historial_con_otro_ajuste_da_otro_resultado_y_no_se_toca(self):
+    def test_sa3i_reclasificacion_el_mismo_historial_con_otro_ajuste_da_otro_resultado_y_no_se_toca(
+        self,
+    ):
         historial = [linea({"a": simbolo(aciertos=3)}, salto_de(espera=4.0))]
         copia = copy.deepcopy(historial)
         self.cambiar("ESPERA_PARA_DAR_POR_PERDIDO", 3)
@@ -81,18 +97,31 @@ class PruebasDelFalloDelSalto(CambiaAjustes):
 
     def test_sa3j_el_recorte_de_pausas_no_interviene(self):
         self.cambiar("RECORTE_DE_PAUSA", 5)
-        self.assertEqual(observaciones_de(linea(salto=salto_de(espera=4.0)))["{"]["fallos"], 1)
+        self.assertEqual(
+            observaciones_de(linea(salto=salto_de(espera=4.0)))["{"]["fallos"], 1
+        )
 
-    def test_sa3k_el_simbolo_del_salto_que_no_esta_en_simbolos_se_crea_sin_KeyError(self):
-        observaciones = observaciones_de(linea({"(": simbolo(aciertos=2)}, salto_de(caracter="{", espera=5.0)))
-        self.assertEqual(observaciones["{"], {"aciertos": 0, "fallos": 1, "tiempos": []})
+    def test_sa3k_el_simbolo_del_salto_que_no_esta_en_simbolos_se_crea_sin_KeyError(
+        self,
+    ):
+        observaciones = observaciones_de(
+            linea({"(": simbolo(aciertos=2)}, salto_de(caracter="{", espera=5.0))
+        )
+        self.assertEqual(
+            observaciones["{"], {"aciertos": 0, "fallos": 1, "tiempos": []}
+        )
         self.assertEqual(observaciones["("]["aciertos"], 2)
 
     def test_un_salto_sin_espera_no_es_un_error_y_no_cuenta(self):
         self.assertEqual(observaciones_de(linea(salto=salto_de(espera=None))), {})
 
     def test_un_simbolo_muerto_cuenta_fallo_del_salto_como_cualquier_otro(self):
-        self.assertEqual(observaciones_de(linea(salto=salto_de(caracter="^", espera=5.0)))["^"]["fallos"], 1)
+        self.assertEqual(
+            observaciones_de(linea(salto=salto_de(caracter="^", espera=5.0)))["^"][
+                "fallos"
+            ],
+            1,
+        )
 
     def test_fallo_del_salto_devuelve_el_simbolo_o_None(self):
         self.assertEqual(fallo_del_salto(salto_de(caracter="{", espera=5.0)), "{")
@@ -103,9 +132,10 @@ class PruebasDelFalloDelSalto(CambiaAjustes):
 
 
 class PruebasDeReaplicarAlLeer(CambiaAjustes):
-
     def tiempos(self, intervalos):
-        return observaciones_de(linea({"{": simbolo(aciertos=len(intervalos), intervalos=intervalos)}))["{"]["tiempos"]
+        return observaciones_de(
+            linea({"{": simbolo(aciertos=len(intervalos), intervalos=intervalos)})
+        )["{"]["tiempos"]
 
     def test_re1_el_recorte_de_pausa_se_reaplica_al_leer(self):
         self.cambiar("RECORTE_DE_PAUSA", 3)
@@ -126,18 +156,33 @@ class PruebasDeReaplicarAlLeer(CambiaAjustes):
         self.assertEqual(self.tiempos([ajustes.INTERVALO_IMPOSIBLE]), [])
 
     def test_re3_un_intervalo_guardado_con_el_tope_se_recorta_al_leer(self):
-        self.assertEqual(self.tiempos([ajustes.TOPE_DE_INTERVALO * 1000]), [ajustes.RECORTE_DE_PAUSA * 1000])
+        self.assertEqual(
+            self.tiempos([ajustes.TOPE_DE_INTERVALO * 1000]),
+            [ajustes.RECORTE_DE_PAUSA * 1000],
+        )
 
-    def test_re4_un_simbolo_con_todos_los_intervalos_descartados_sigue_en_las_observaciones_sin_tiempos(self):
-        observaciones = observaciones_de(linea({"{": simbolo(aciertos=2, intervalos=[0, 1])}))
-        self.assertEqual(observaciones["{"], {"aciertos": 2, "fallos": 0, "tiempos": []})
+    def test_re4_un_simbolo_con_todos_los_intervalos_descartados_sigue_en_las_observaciones_sin_tiempos(
+        self,
+    ):
+        observaciones = observaciones_de(
+            linea({"{": simbolo(aciertos=2, intervalos=[0, 1])})
+        )
+        self.assertEqual(
+            observaciones["{"], {"aciertos": 2, "fallos": 0, "tiempos": []}
+        )
 
     def test_los_aciertos_y_los_fallos_pasan_tal_cual(self):
-        observaciones = observaciones_de(linea({"{": simbolo(aciertos=7, fallos=2, intervalos=[200])}))
-        self.assertEqual((observaciones["{"]["aciertos"], observaciones["{"]["fallos"]), (7, 2))
+        observaciones = observaciones_de(
+            linea({"{": simbolo(aciertos=7, fallos=2, intervalos=[200])})
+        )
+        self.assertEqual(
+            (observaciones["{"]["aciertos"], observaciones["{"]["fallos"]), (7, 2)
+        )
 
     def test_leer_no_cambia_la_linea(self):
-        original = linea({"{": simbolo(aciertos=2, intervalos=[9000, 3])}, salto_de(espera=5.0))
+        original = linea(
+            {"{": simbolo(aciertos=2, intervalos=[9000, 3])}, salto_de(espera=5.0)
+        )
         copia = copy.deepcopy(original)
         observaciones_de(original)
         self.assertEqual(original, copia)

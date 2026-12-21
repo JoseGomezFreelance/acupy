@@ -9,6 +9,9 @@ FALLO_PARA_DEJAR_DE_SERLO sea menor que FALLO_PARA_SER_DEBIL) no está aquí: la
 Unidades: lo que lleva «(s)» son segundos, «(ms)» milisegundos y «(%)» un porcentaje de 0 a 100.
 """
 
+# fmt: off
+# (el formateador no entra aquí: cada constante, en su línea y con su comentario al lado)
+
 # ---- Qué es un símbolo débil
 VENTANA_DE_APARICIONES = 30  # apariciones recientes de un símbolo que se miran
 MINIMO_DE_APARICIONES = 15  # por debajo de este número, el símbolo está «sin datos»
@@ -52,3 +55,5 @@ TECLAS_MUERTAS = {"^", "`", "~"}  # símbolos que no dan evento al pulsarlos sol
 VERSION_DEL_FORMATO = 1  # número de versión de cada línea del historial
 LARGO_DE_LA_HUELLA = 12  # caracteres hexadecimales de la huella del ejercicio
 LARGO_DE_LA_SAL = 32  # caracteres hexadecimales de la sal
+
+# fmt: on

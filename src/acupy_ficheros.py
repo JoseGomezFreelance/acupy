@@ -5,14 +5,25 @@ Es la frontera con el disco: abre, lee y avisa de lo que no se puede leer; no de
 núcleo con `validar_ejercicio`). Si la carpeta del usuario no tiene ejercicios, `cargar_ejercicios` recurre a los textos de
 serie que trae el programa y lo dice. También lee y escribe el historial (`leer_historial`, `escribir_linea`) y la sal de
 las huellas (`leer_o_crear_sal`). Solo biblioteca estándar (os, json, secrets)."""
+
 import json
 import os
 import secrets
 
 import ajustes
-from acupy_nucleo import (EjercicioRechazado, FicheroIlegible, LineaRota, SEPARADOR_DE_EJERCICIOS, SinEjercicios, separar_ejercicios,
-                          validar_ejercicio, validar_linea)
+from acupy_nucleo import (
+    EjercicioRechazado,
+    FicheroIlegible,
+    LineaRota,
+    SEPARADOR_DE_EJERCICIOS,
+    SinEjercicios,
+    separar_ejercicios,
+    validar_ejercicio,
+    validar_linea,
+)
 
+# fmt: off
+# (el formateador no entra aquí: cada constante, en su línea y con su comentario al lado)
 BYTES_EN_UN_MIB = 1048576  # para decir el tamaño máximo en una unidad que se entienda
 EXTENSION_DE_LOS_TEXTOS = ".txt"
 CARPETA_DE_LOS_TEXTOS = "textos"
@@ -22,6 +33,7 @@ CARPETA_DE_LOS_DATOS = "data"  # dentro de la carpeta del programa e ignorada po
 PERMISOS_DE_LOS_FICHEROS_PERSONALES = 0o600  # el historial y la sal los lee y escribe solo quien practica
 DIGITOS_HEXADECIMALES = "0123456789abcdef"
 HEXADECIMALES_POR_BYTE = 2  # secrets.token_hex(n) da 2n caracteres
+# fmt: on
 
 
 def carpeta_de_datos(carpeta_del_programa):
@@ -36,9 +48,13 @@ def leer_texto_del_fichero(ruta):
         with open(ruta, "rb") as fichero:
             datos = fichero.read(ajustes.TAMANO_MAXIMO_DEL_FICHERO + 1)
     except OSError as error:
-        raise FicheroIlegible(f"{nombre}: no se puede leer ({error.strerror}).") from error
+        raise FicheroIlegible(
+            f"{nombre}: no se puede leer ({error.strerror})."
+        ) from error
     if len(datos) > ajustes.TAMANO_MAXIMO_DEL_FICHERO:
-        raise FicheroIlegible(f"{nombre}: pasa de {ajustes.TAMANO_MAXIMO_DEL_FICHERO / BYTES_EN_UN_MIB:g} MiB.")
+        raise FicheroIlegible(
+            f"{nombre}: pasa de {ajustes.TAMANO_MAXIMO_DEL_FICHERO / BYTES_EN_UN_MIB:g} MiB."
+        )
     try:
         return datos.decode("utf-8-sig")
     except UnicodeDecodeError as error:
@@ -56,8 +72,12 @@ def cargar_textos(carpeta):
     try:
         nombres = sorted(os.listdir(textos))
     except OSError:
-        nombres = []                         # sin carpeta de textos se acaba en SinEjercicios, que dice dónde van
-    ejercicios, avisos, vistos = [], [], {}               # vistos: el texto de cada ejercicio -> el fichero donde se vio primero
+        nombres = []  # sin carpeta de textos se acaba en SinEjercicios, que dice dónde van
+    ejercicios, avisos, vistos = (
+        [],
+        [],
+        {},
+    )  # vistos: el texto de cada ejercicio -> el fichero donde se vio primero
     for nombre in nombres:
         ruta = os.path.join(textos, nombre)
         if not nombre.endswith(EXTENSION_DE_LOS_TEXTOS) or not os.path.isfile(ruta):
@@ -70,7 +90,7 @@ def cargar_textos(carpeta):
         crudos = separar_ejercicios(contenido)
         if not crudos:
             avisos.append(f"{nombre}: no tiene ningún ejercicio.")
-        tema = nombre[:-len(EXTENSION_DE_LOS_TEXTOS)]
+        tema = nombre[: -len(EXTENSION_DE_LOS_TEXTOS)]
         for numero, crudo in enumerate(crudos, 1):
             try:
                 ejercicio = validar_ejercicio(crudo, tema)
@@ -78,13 +98,18 @@ def cargar_textos(carpeta):
                 avisos.append(f"{nombre} · ejercicio {numero}: {error}")
                 continue
             if ejercicio.texto in vistos:
-                avisos.append(f"{nombre} · ejercicio {numero}: ya está en {vistos[ejercicio.texto]}")
+                avisos.append(
+                    f"{nombre} · ejercicio {numero}: ya está en {vistos[ejercicio.texto]}"
+                )
                 continue
             vistos[ejercicio.texto] = nombre
             ejercicios.append(ejercicio)
     if not ejercicios:
-        raise SinEjercicios(f"No hay ningún ejercicio válido. Pon ficheros {EXTENSION_DE_LOS_TEXTOS} en {textos} "
-                            f"(de 1 a {ajustes.LINEAS_MAXIMAS} líneas de Python, separados por {SEPARADOR_DE_EJERCICIOS}).", avisos)
+        raise SinEjercicios(
+            f"No hay ningún ejercicio válido. Pon ficheros {EXTENSION_DE_LOS_TEXTOS} en {textos} "
+            f"(de 1 a {ajustes.LINEAS_MAXIMAS} líneas de Python, separados por {SEPARADOR_DE_EJERCICIOS}).",
+            avisos,
+        )
     return ejercicios, avisos
 
 
@@ -100,9 +125,9 @@ def cargar_ejercicios(carpeta, carpeta_de_serie):
     try:
         return cargar_textos(carpeta)
     except SinEjercicios as error:
-        sin_los_del_usuario = error                  # se sigue abajo: probar con los de serie
+        sin_los_del_usuario = error  # se sigue abajo: probar con los de serie
     if os.path.realpath(carpeta) == os.path.realpath(carpeta_de_serie):
-        raise sin_los_del_usuario                    # la misma carpeta: releerla daría lo mismo y leería los ficheros dos veces
+        raise sin_los_del_usuario  # la misma carpeta: releerla daría lo mismo y leería los ficheros dos veces
     try:
         ejercicios, avisos_de_serie = cargar_textos(carpeta_de_serie)
     except SinEjercicios:
@@ -111,8 +136,8 @@ def cargar_ejercicios(carpeta, carpeta_de_serie):
     return ejercicios, [nota] + sin_los_del_usuario.avisos + avisos_de_serie
 
 
-
 # ============================================================ el historial y la sal
+
 
 def ruta_del_historial(carpeta):
     return os.path.join(carpeta, NOMBRE_DEL_HISTORIAL)
@@ -128,17 +153,19 @@ def leer_historial(ruta):
         with open(ruta, "rb") as fichero:
             contenido = fichero.read()
     except FileNotFoundError:
-        return [], 0                                   # sin historial todavía: no es un error
+        return [], 0  # sin historial todavía: no es un error
     except OSError as error:
-        raise FicheroIlegible(f"{NOMBRE_DEL_HISTORIAL}: {error.strerror or error}.") from error
+        raise FicheroIlegible(
+            f"{NOMBRE_DEL_HISTORIAL}: {error.strerror or error}."
+        ) from error
     lineas, saltadas = [], 0
     for cruda in contenido.split(b"\n"):
         if not cruda.strip():
-            continue                                   # una línea en blanco no es una línea rota
+            continue  # una línea en blanco no es una línea rota
         try:
             lineas.append(validar_linea(json.loads(cruda.decode("utf-8"))))
         except (UnicodeDecodeError, json.JSONDecodeError, RecursionError, LineaRota):
-            saltadas += 1                              # RecursionError: un JSON anidado hasta el absurdo tampoco es una línea
+            saltadas += 1  # RecursionError: un JSON anidado hasta el absurdo tampoco es una línea
     return lineas, saltadas
 
 
@@ -165,23 +192,29 @@ def leer_o_crear_sal(carpeta):
     except FileNotFoundError:
         return crear_la_sal(carpeta, ruta)
     except (OSError, UnicodeDecodeError):
-        return None                                    # ilegible: sin sal no se guarda
-    if len(sal) == ajustes.LARGO_DE_LA_SAL and all(caracter in DIGITOS_HEXADECIMALES for caracter in sal):
+        return None  # ilegible: sin sal no se guarda
+    if len(sal) == ajustes.LARGO_DE_LA_SAL and all(
+        caracter in DIGITOS_HEXADECIMALES for caracter in sal
+    ):
         return sal
-    return None                                        # una sal que no es una sal: no se pisa, no se usa
+    return None  # una sal que no es una sal: no se pisa, no se usa
 
 
 def crear_la_sal(carpeta, ruta):
     try:
         os.makedirs(carpeta, exist_ok=True)
         sal = secrets.token_hex(ajustes.LARGO_DE_LA_SAL // HEXADECIMALES_POR_BYTE)
-        descriptor = os.open(ruta, os.O_WRONLY | os.O_CREAT | os.O_EXCL, PERMISOS_DE_LOS_FICHEROS_PERSONALES)
+        descriptor = os.open(
+            ruta,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+            PERMISOS_DE_LOS_FICHEROS_PERSONALES,
+        )
         try:
             os.write(descriptor, (sal + "\n").encode("ascii"))
         finally:
             os.close(descriptor)
     except OSError:
-        return None                                    # sin carpeta, sin permiso o ya creada por otro a la vez
+        return None  # sin carpeta, sin permiso o ya creada por otro a la vez
     return sal
 
 
@@ -191,10 +224,16 @@ def escribir_linea(ruta, linea):
     UNA sola llamada de escritura, con la línea y su salto ya armados: una interrupción cae antes o después, nunca en medio.
     Si el fichero no acababa en salto de línea (una escritura cortada por un disco lleno o un corte de luz), escribe un
     salto delante para no pegar la línea nueva a la cortada."""
-    datos = json.dumps(linea, separators=(",", ":")).encode("ascii") + b"\n"       # ensure_ascii: solo ASCII, la línea no depende de la codificación
+    datos = (
+        json.dumps(linea, separators=(",", ":")).encode("ascii") + b"\n"
+    )  # ensure_ascii: solo ASCII, la línea no depende de la codificación
     try:
         os.makedirs(os.path.dirname(ruta) or ".", exist_ok=True)
-        descriptor = os.open(ruta, os.O_RDWR | os.O_APPEND | os.O_CREAT, PERMISOS_DE_LOS_FICHEROS_PERSONALES)
+        descriptor = os.open(
+            ruta,
+            os.O_RDWR | os.O_APPEND | os.O_CREAT,
+            PERMISOS_DE_LOS_FICHEROS_PERSONALES,
+        )
     except OSError as error:
         return False, error.strerror or str(error)
     try:

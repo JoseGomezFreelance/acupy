@@ -1,14 +1,34 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """test_acupy_nucleo.py · pruebas de acupy_nucleo.py: los errores propios, el Evento y que el núcleo no habla con el mundo."""
+
 import os
 import re
 import unittest
 
-from acupy_nucleo import (AjustesIncoherentes, ErrorDeAcupy, EjercicioRechazado, Evento, FicheroIlegible, LineaRota,
-                          SinEjercicios, SinTerminal)
+from acupy_nucleo import (
+    AjustesIncoherentes,
+    ErrorDeAcupy,
+    EjercicioRechazado,
+    Evento,
+    FicheroIlegible,
+    LineaRota,
+    SinEjercicios,
+    SinTerminal,
+)
 
-RUTA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "acupy_nucleo.py")
-LOS_ERRORES = (SinTerminal, AjustesIncoherentes, SinEjercicios, EjercicioRechazado, FicheroIlegible, LineaRota)
+RUTA = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "src",
+    "acupy_nucleo.py",
+)
+LOS_ERRORES = (
+    SinTerminal,
+    AjustesIncoherentes,
+    SinEjercicios,
+    EjercicioRechazado,
+    FicheroIlegible,
+    LineaRota,
+)
 
 
 def codigo_del_nucleo():
@@ -20,7 +40,6 @@ def codigo_del_nucleo():
 
 
 class PruebasDeLosErrores(unittest.TestCase):
-
     def test_los_seis_errores_cuelgan_de_ErrorDeAcupy(self):
         for error in LOS_ERRORES:
             with self.subTest(error.__name__):
@@ -32,9 +51,13 @@ class PruebasDeLosErrores(unittest.TestCase):
                 with self.assertRaises(ErrorDeAcupy):
                     raise error("motivo")
 
-    def test_SinEjercicios_lleva_los_avisos_de_la_carga_que_no_valia_y_sin_ellos_una_lista_vacia(self):
+    def test_SinEjercicios_lleva_los_avisos_de_la_carga_que_no_valia_y_sin_ellos_una_lista_vacia(
+        self,
+    ):
         self.assertEqual(SinEjercicios("nada").avisos, [])
-        self.assertEqual(SinEjercicios("nada", ["a.txt: no vale"]).avisos, ["a.txt: no vale"])
+        self.assertEqual(
+            SinEjercicios("nada", ["a.txt: no vale"]).avisos, ["a.txt: no vale"]
+        )
         self.assertEqual(str(SinEjercicios("nada", ["a"])), "nada")
 
     def test_dos_SinEjercicios_no_comparten_la_lista_de_avisos(self):
@@ -56,7 +79,6 @@ class PruebasDeLosErrores(unittest.TestCase):
 
 
 class PruebasDelEvento(unittest.TestCase):
-
     def test_guarda_la_tecla_y_el_instante(self):
         evento = Evento("{", 123456)
         self.assertEqual(evento.tecla, "{")
@@ -70,7 +92,17 @@ class PruebasDeLaFrontera(unittest.TestCase):
     """El núcleo no ve la pantalla, ni el teclado, ni los ficheros, ni el reloj."""
 
     def test_fr1_el_nucleo_no_habla_con_el_mundo(self):
-        for prohibido in ("termios", "tty", "print(", "input(", "open(", "time.", "sys.", "signal", "select"):
+        for prohibido in (
+            "termios",
+            "tty",
+            "print(",
+            "input(",
+            "open(",
+            "time.",
+            "sys.",
+            "signal",
+            "select",
+        ):
             with self.subTest(prohibido):
                 self.assertNotIn(prohibido, codigo_del_nucleo())
 

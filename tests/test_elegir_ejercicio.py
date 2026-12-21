@@ -2,6 +2,7 @@
 """test_elegir_ejercicio.py · EL1 a EL8, la densidad y los datos de Ejercicio y Sesion.
 
 EL4 y EL5 son las que importan: con pocos ejercicios, excluir siempre los 5 últimos dejaría cero candidatos."""
+
 import unittest
 
 import ajustes
@@ -28,16 +29,21 @@ def ejercicios(cuantos):
 def elegir_veces(lista, debiles, veces, azar=None):
     sesion = Sesion()
     azar = AzarQueSeVeSiSeUsa() if azar is None else azar
-    return [elegir_ejercicio(lista, debiles, sesion, azar) for _ in range(veces)], sesion, azar
+    return (
+        [elegir_ejercicio(lista, debiles, sesion, azar) for _ in range(veces)],
+        sesion,
+        azar,
+    )
 
 
 class PruebasDeElegirEjercicio(unittest.TestCase):
-
-    def test_el4_con_tres_ejercicios_no_lanza_error_y_no_repite_ninguno_de_los_dos_ultimos(self):
+    def test_el4_con_tres_ejercicios_no_lanza_error_y_no_repite_ninguno_de_los_dos_ultimos(
+        self,
+    ):
         elegidos, _, _ = elegir_veces(ejercicios(3), set(), 12)
         for posicion, elegido in enumerate(elegidos):
             with self.subTest(posicion):
-                self.assertNotIn(elegido, elegidos[max(0, posicion - 2):posicion])
+                self.assertNotIn(elegido, elegidos[max(0, posicion - 2) : posicion])
 
     def test_el4_con_dos_ejercicios_alternan(self):
         elegidos, _, _ = elegir_veces(ejercicios(2), set(), 8)
@@ -50,7 +56,9 @@ class PruebasDeElegirEjercicio(unittest.TestCase):
                 elegidos, _, _ = elegir_veces(ejercicios(cuantos), set(), 30)
                 limite = min(ajustes.NO_REPETIR_LOS_ULTIMOS, cuantos - 1)
                 for posicion, elegido in enumerate(elegidos):
-                    self.assertNotIn(elegido, elegidos[max(0, posicion - limite):posicion])
+                    self.assertNotIn(
+                        elegido, elegidos[max(0, posicion - limite) : posicion]
+                    )
 
     def test_el5_con_un_solo_ejercicio_lo_repite_sin_error(self):
         lista = ejercicios(1)
@@ -66,7 +74,12 @@ class PruebasDeElegirEjercicio(unittest.TestCase):
         elegidos, _, _ = elegir_veces(ejercicios(10), {"{"}, 20)
         for posicion, elegido in enumerate(elegidos):
             with self.subTest(posicion):
-                self.assertNotIn(elegido, elegidos[max(0, posicion - ajustes.NO_REPETIR_LOS_ULTIMOS):posicion])
+                self.assertNotIn(
+                    elegido,
+                    elegidos[
+                        max(0, posicion - ajustes.NO_REPETIR_LOS_ULTIMOS) : posicion
+                    ],
+                )
 
     def test_el1_dos_de_insistencia_y_uno_de_repaso(self):
         """El azar solo se usa en el repaso: se le llama en los turnos 3.º y 6.º (posiciones 2 y 5)."""
@@ -86,42 +99,71 @@ class PruebasDeElegirEjercicio(unittest.TestCase):
         _, _, azar = elegir_veces(ejercicios(10), {"@"}, 3)
         self.assertEqual(azar.llamadas, 3)
 
-    def test_el6_insistencia_elige_la_mayor_densidad_y_en_el_empate_el_primero_en_el_orden_de_carga(self):
-        poca = Ejercicio("a = {}", "t")               # 1 débil entre 3 símbolos
-        mucha = Ejercicio("b = {{x}}", "t")           # 2 débiles entre 5
-        empate = Ejercicio("c = {{y}}", "t")          # igual que la anterior
-        ninguna = Ejercicio("d = [1]", "t")           # ninguna
+    def test_el6_insistencia_elige_la_mayor_densidad_y_en_el_empate_el_primero_en_el_orden_de_carga(
+        self,
+    ):
+        poca = Ejercicio("a = {}", "t")  # 1 débil entre 3 símbolos
+        mucha = Ejercicio("b = {{x}}", "t")  # 2 débiles entre 5
+        empate = Ejercicio("c = {{y}}", "t")  # igual que la anterior
+        ninguna = Ejercicio("d = [1]", "t")  # ninguna
         lista = [poca, mucha, empate, ninguna]
         elegidos, _, _ = elegir_veces(lista, {"{"}, 2)
-        self.assertIs(elegidos[0], mucha)             # la de mayor densidad; en el empate, la primera
-        self.assertIs(elegidos[1], empate)            # la anterior ya está entre los últimos
+        self.assertIs(
+            elegidos[0], mucha
+        )  # la de mayor densidad; en el empate, la primera
+        self.assertIs(elegidos[1], empate)  # la anterior ya está entre los últimos
 
     def test_el7_el_repaso_con_el_azar_fijado_elige_siempre_lo_mismo(self):
         lista = ejercicios(5)
         for _ in range(3):
-            elegidos, _, _ = elegir_veces(lista, set(), 1, AzarQueSeVeSiSeUsa(posicion=1))
+            elegidos, _, _ = elegir_veces(
+                lista, set(), 1, AzarQueSeVeSiSeUsa(posicion=1)
+            )
             self.assertIs(elegidos[0], lista[1])
 
     def test_el8_un_ejercicio_saltado_cuenta_entre_los_recientes(self):
         lista = ejercicios(3)
         sesion, azar = Sesion(), AzarQueSeVeSiSeUsa()
-        primero = elegir_ejercicio(lista, set(), sesion, azar)       # y se salta sin teclear nada
+        primero = elegir_ejercicio(
+            lista, set(), sesion, azar
+        )  # y se salta sin teclear nada
         self.assertIn(primero.texto, sesion.recientes)
         self.assertIsNot(elegir_ejercicio(lista, set(), sesion, azar), primero)
 
-    def test_el9_dos_ejercicios_con_el_mismo_texto_no_dejan_a_elegir_sin_candidatos(self):
+    def test_el9_dos_ejercicios_con_el_mismo_texto_no_dejan_a_elegir_sin_candidatos(
+        self,
+    ):
         """Los recientes se apartan por su texto: dos iguales cuentan como uno, y `k - 1` se mide en textos distintos."""
-        for nombre, lista in (("dos iguales", [Ejercicio("x = {1: 2}", "a"), Ejercicio("x = {1: 2}", "b")]),
-                              ("dos iguales y uno distinto", [Ejercicio("x = {1: 2}", "a"), Ejercicio("x = {1: 2}", "b"), Ejercicio("y = [3]", "c")]),
-                              ("tres iguales", [Ejercicio("x = {1: 2}", "a")] * 3),
-                              ("tres iguales y dos distintos", [Ejercicio("x = {1: 2}", "a")] * 3 + ejercicios(2))):
+        for nombre, lista in (
+            (
+                "dos iguales",
+                [Ejercicio("x = {1: 2}", "a"), Ejercicio("x = {1: 2}", "b")],
+            ),
+            (
+                "dos iguales y uno distinto",
+                [
+                    Ejercicio("x = {1: 2}", "a"),
+                    Ejercicio("x = {1: 2}", "b"),
+                    Ejercicio("y = [3]", "c"),
+                ],
+            ),
+            ("tres iguales", [Ejercicio("x = {1: 2}", "a")] * 3),
+            (
+                "tres iguales y dos distintos",
+                [Ejercicio("x = {1: 2}", "a")] * 3 + ejercicios(2),
+            ),
+        ):
             for debiles in (set(), {"{"}):
                 with self.subTest(nombre=nombre, debiles=debiles):
                     elegidos, _, _ = elegir_veces(lista, debiles, 12)
                     self.assertEqual(len(elegidos), 12)
 
     def test_el9_con_dos_textos_iguales_y_uno_distinto_los_dos_distintos_alternan(self):
-        lista = [Ejercicio("x = {1: 2}", "a"), Ejercicio("x = {1: 2}", "b"), Ejercicio("y = [3]", "c")]
+        lista = [
+            Ejercicio("x = {1: 2}", "a"),
+            Ejercicio("x = {1: 2}", "b"),
+            Ejercicio("y = [3]", "c"),
+        ]
         elegidos, _, _ = elegir_veces(lista, set(), 8)
         for anterior, siguiente in zip(elegidos, elegidos[1:]):
             self.assertNotEqual(anterior.texto, siguiente.texto)
@@ -141,7 +183,6 @@ class PruebasDeElegirEjercicio(unittest.TestCase):
 
 
 class PruebasDeLaDensidad(unittest.TestCase):
-
     def test_un_debil_entre_tres_simbolos(self):
         self.assertAlmostEqual(densidad_de(Ejercicio("a = {}", "t"), {"{"}), 1 / 3)
 
@@ -158,7 +199,6 @@ class PruebasDeLaDensidad(unittest.TestCase):
 
 
 class PruebasDeLosDatos(unittest.TestCase):
-
     def test_ejercicio_la_sangria_no_se_teclea(self):
         ejercicio = Ejercicio("if x:\n    return {}", "t")
         self.assertEqual(ejercicio.objetivo, "if x:\nreturn {}")
@@ -167,14 +207,27 @@ class PruebasDeLosDatos(unittest.TestCase):
 
     def test_ejercicio_cuenta_los_simbolos_y_solo_los_simbolos(self):
         ejercicio = Ejercicio("x = {1: 2, 3: 4}", "t")
-        self.assertEqual(ejercicio.apariciones, {"=": 1, "{": 1, ":": 2, ",": 1, "}": 1})
+        self.assertEqual(
+            ejercicio.apariciones, {"=": 1, "{": 1, ":": 2, ",": 1, "}": 1}
+        )
         self.assertEqual(ejercicio.simbolos, {"=", "{", ":", ",", "}"})
 
     def test_sesion_empieza_vacia(self):
         sesion = Sesion()
-        self.assertEqual((sesion.turno, sesion.terminados, sesion.saltados, sesion.recientes), (0, 0, 0, []))
+        self.assertEqual(
+            (sesion.turno, sesion.terminados, sesion.saltados, sesion.recientes),
+            (0, 0, 0, []),
+        )
         self.assertTrue(sesion.puede_guardar)
-        self.assertEqual((sesion.pista_dada, sesion.guardando, sesion.repintar, sesion.intento_en_curso), (False, False, False, None))
+        self.assertEqual(
+            (
+                sesion.pista_dada,
+                sesion.guardando,
+                sesion.repintar,
+                sesion.intento_en_curso,
+            ),
+            (False, False, False, None),
+        )
 
     def test_dos_sesiones_no_comparten_la_lista_de_recientes(self):
         una, otra = Sesion(), Sesion()

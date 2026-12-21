@@ -5,19 +5,24 @@ Contiene los errores propios y el Evento, la comprobación de los ajustes, la el
 procesado de cada tecla y los símbolos débiles. Este fichero importa `ajustes` y nada de lo que habla con el mundo:
 no puede importar la terminal ni los ficheros, y no mira el reloj (los instantes llegan dentro de cada Evento).
 """
+
 import hashlib
 
 import ajustes
 
+# fmt: off
+# (el formateador no entra aquí: cada constante, en su línea y con su comentario al lado)
 SEGUNDOS_POR_MINUTO = 60  # la velocidad es en palabras por minuto y el tiempo activo se guarda en segundos
 DECIMALES_DE_LA_VELOCIDAD = 1  # la velocidad y el tiempo activo se guardan con un decimal
 DECIMALES_DE_LA_PRECISION = 3  # la precisión, con tres
 MILISEGUNDOS_POR_SEGUNDO = 1000  # los ajustes de tiempo están en segundos y los instantes en milisegundos
 CIEN_POR_CIEN = 100  # los porcentajes de los ajustes van de 0 a 100
 SIMBOLOS = set("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")  # los 32 caracteres ASCII de puntuación
+# fmt: on
 
 
 # ============================================================ los errores propios
+
 
 class ErrorDeAcupy(Exception):
     """La base de todos los errores propios: quien captura esta captura todos."""
@@ -54,6 +59,7 @@ class LineaRota(ErrorDeAcupy):
 
 # ============================================================ la frontera de la terminal al núcleo
 
+
 class Evento:
     """Una pulsación ya ocurrida. `tecla` es el carácter (con «\\n» para Intro) o el nombre de lo que no es un
     carácter («ctrl-n», «ctrl-c», «ctrl-d», «retroceso», «flecha», «tab», «esc», «otra»). `instante` son los
@@ -69,20 +75,54 @@ class Evento:
 
 # ============================================================ los ajustes, comprobados al arrancar
 
-AJUSTES_MAYORES_QUE_CERO = ("VENTANA_DE_APARICIONES", "MINIMO_DE_APARICIONES", "MINIMO_DE_SIMBOLOS_PARA_LA_MEDIANA",
-                            "RECORTE_DE_PAUSA", "ESPERA_PARA_DAR_POR_PERDIDO", "ESPERA_DE_LA_SECUENCIA")
+AJUSTES_MAYORES_QUE_CERO = (
+    "VENTANA_DE_APARICIONES",
+    "MINIMO_DE_APARICIONES",
+    "MINIMO_DE_SIMBOLOS_PARA_LA_MEDIANA",
+    "RECORTE_DE_PAUSA",
+    "ESPERA_PARA_DAR_POR_PERDIDO",
+    "ESPERA_DE_LA_SECUENCIA",
+)
 AJUSTES_QUE_SON_PORCENTAJES = ("FALLO_PARA_SER_DEBIL", "FALLO_PARA_DEJAR_DE_SERLO")
-PARES_QUE_DEBEN_ESTAR_ORDENADOS = (("FALLO_PARA_DEJAR_DE_SERLO", "FALLO_PARA_SER_DEBIL"),
-                                   ("LENTITUD_PARA_DEJAR_DE_SERLO", "LENTITUD_PARA_SER_DEBIL"),
-                                   ("RECORTE_DE_PAUSA", "TOPE_DE_INTERVALO"),
-                                   ("ESPERA_PARA_DAR_POR_PERDIDO", "TOPE_DE_INTERVALO"))
+PARES_QUE_DEBEN_ESTAR_ORDENADOS = (
+    ("FALLO_PARA_DEJAR_DE_SERLO", "FALLO_PARA_SER_DEBIL"),
+    ("LENTITUD_PARA_DEJAR_DE_SERLO", "LENTITUD_PARA_SER_DEBIL"),
+    ("RECORTE_DE_PAUSA", "TOPE_DE_INTERVALO"),
+    ("ESPERA_PARA_DAR_POR_PERDIDO", "TOPE_DE_INTERVALO"),
+)
 AJUSTES_DE_TECLAS = ("TECLA_PARA_SALTAR", "TECLA_PARA_SEGUIR", "TECLA_PARA_SALIR")
-AJUSTES_ENTEROS = ("VENTANA_DE_APARICIONES", "MINIMO_DE_APARICIONES", "MINIMO_DE_SIMBOLOS_PARA_LA_MEDIANA", "EJERCICIOS_DE_INSISTENCIA",
-                   "EJERCICIOS_DE_REPASO", "NO_REPETIR_LOS_ULTIMOS", "CARACTERES_POR_PALABRA", "LINEAS_MAXIMAS", "ANCHO_MAXIMO",
-                   "CARACTERES_MINIMOS", "CARACTERES_MAXIMOS", "SIMBOLOS_MINIMOS", "SANGRIA", "MAXIMO_DE_AVISOS",
-                   "TAMANO_MAXIMO_DEL_FICHERO", "COLUMNAS_MINIMAS", "VERSION_DEL_FORMATO", "LARGO_DE_LA_HUELLA", "LARGO_DE_LA_SAL")
-AJUSTES_NUMERICOS = ("FALLO_PARA_SER_DEBIL", "FALLO_PARA_DEJAR_DE_SERLO", "LENTITUD_PARA_SER_DEBIL", "LENTITUD_PARA_DEJAR_DE_SERLO",
-                     "RECORTE_DE_PAUSA", "ESPERA_PARA_DAR_POR_PERDIDO", "INTERVALO_IMPOSIBLE", "TOPE_DE_INTERVALO", "ESPERA_DE_LA_SECUENCIA")
+AJUSTES_ENTEROS = (
+    "VENTANA_DE_APARICIONES",
+    "MINIMO_DE_APARICIONES",
+    "MINIMO_DE_SIMBOLOS_PARA_LA_MEDIANA",
+    "EJERCICIOS_DE_INSISTENCIA",
+    "EJERCICIOS_DE_REPASO",
+    "NO_REPETIR_LOS_ULTIMOS",
+    "CARACTERES_POR_PALABRA",
+    "LINEAS_MAXIMAS",
+    "ANCHO_MAXIMO",
+    "CARACTERES_MINIMOS",
+    "CARACTERES_MAXIMOS",
+    "SIMBOLOS_MINIMOS",
+    "SANGRIA",
+    "MAXIMO_DE_AVISOS",
+    "TAMANO_MAXIMO_DEL_FICHERO",
+    "COLUMNAS_MINIMAS",
+    "VERSION_DEL_FORMATO",
+    "LARGO_DE_LA_HUELLA",
+    "LARGO_DE_LA_SAL",
+)
+AJUSTES_NUMERICOS = (
+    "FALLO_PARA_SER_DEBIL",
+    "FALLO_PARA_DEJAR_DE_SERLO",
+    "LENTITUD_PARA_SER_DEBIL",
+    "LENTITUD_PARA_DEJAR_DE_SERLO",
+    "RECORTE_DE_PAUSA",
+    "ESPERA_PARA_DAR_POR_PERDIDO",
+    "INTERVALO_IMPOSIBLE",
+    "TOPE_DE_INTERVALO",
+    "ESPERA_DE_LA_SECUENCIA",
+)
 AJUSTES_DE_CONJUNTO = ("TECLAS_MUERTAS",)
 
 
@@ -100,21 +140,34 @@ def es_un_texto_de_tecla(valor):
 
 
 def es_un_conjunto_de_simbolos_de_un_caracter(valor):
-    return isinstance(valor, (set, frozenset)) and all(isinstance(elemento, str) and len(elemento) == 1 for elemento in valor)
+    return isinstance(valor, (set, frozenset)) and all(
+        isinstance(elemento, str) and len(elemento) == 1 for elemento in valor
+    )
 
 
 def comprobar_los_tipos_de_los_ajustes(modulo):
     """Que cada ajuste exista y sea de lo que tiene que ser. Se comprueba antes que los valores: comparar «5» <= 0 daría TypeError."""
-    exigencias = ([(nombre, es_un_entero, "un número entero") for nombre in AJUSTES_ENTEROS]
-                  + [(nombre, es_un_numero, "un número") for nombre in AJUSTES_NUMERICOS]
-                  + [(nombre, es_un_texto_de_tecla, "un texto") for nombre in AJUSTES_DE_TECLAS]
-                  + [(nombre, es_un_conjunto_de_simbolos_de_un_caracter, "un conjunto de símbolos de un carácter") for nombre in AJUSTES_DE_CONJUNTO])
+    exigencias = (
+        [(nombre, es_un_entero, "un número entero") for nombre in AJUSTES_ENTEROS]
+        + [(nombre, es_un_numero, "un número") for nombre in AJUSTES_NUMERICOS]
+        + [(nombre, es_un_texto_de_tecla, "un texto") for nombre in AJUSTES_DE_TECLAS]
+        + [
+            (
+                nombre,
+                es_un_conjunto_de_simbolos_de_un_caracter,
+                "un conjunto de símbolos de un carácter",
+            )
+            for nombre in AJUSTES_DE_CONJUNTO
+        ]
+    )
     for nombre, es_valido, descripcion in exigencias:
         if not hasattr(modulo, nombre):
             raise AjustesIncoherentes(f"ajustes.py: falta {nombre}.")
         valor = getattr(modulo, nombre)
         if not es_valido(valor):
-            raise AjustesIncoherentes(f"ajustes.py: {nombre} ({valor!r}) tiene que ser {descripcion}.")
+            raise AjustesIncoherentes(
+                f"ajustes.py: {nombre} ({valor!r}) tiene que ser {descripcion}."
+            )
 
 
 def comprobar_ajustes(modulo):
@@ -126,21 +179,30 @@ def comprobar_ajustes(modulo):
     for nombre in AJUSTES_MAYORES_QUE_CERO:
         valor = getattr(modulo, nombre)
         if valor <= 0:
-            raise AjustesIncoherentes(f"ajustes.py: {nombre} ({valor}) tiene que ser mayor que 0.")
+            raise AjustesIncoherentes(
+                f"ajustes.py: {nombre} ({valor}) tiene que ser mayor que 0."
+            )
     for nombre in AJUSTES_QUE_SON_PORCENTAJES:
         valor = getattr(modulo, nombre)
         if not 0 <= valor <= CIEN_POR_CIEN:
-            raise AjustesIncoherentes(f"ajustes.py: {nombre} ({valor}) tiene que estar entre 0 y {CIEN_POR_CIEN}.")
+            raise AjustesIncoherentes(
+                f"ajustes.py: {nombre} ({valor}) tiene que estar entre 0 y {CIEN_POR_CIEN}."
+            )
     for menor, mayor in PARES_QUE_DEBEN_ESTAR_ORDENADOS:
         if getattr(modulo, menor) >= getattr(modulo, mayor):
-            raise AjustesIncoherentes(f"ajustes.py: {menor} ({getattr(modulo, menor)}) tiene que ser menor que {mayor} ({getattr(modulo, mayor)}).")
+            raise AjustesIncoherentes(
+                f"ajustes.py: {menor} ({getattr(modulo, menor)}) tiene que ser menor que {mayor} ({getattr(modulo, mayor)})."
+            )
     teclas = [getattr(modulo, nombre) for nombre in AJUSTES_DE_TECLAS]
     if len(set(teclas)) < len(teclas):
-        raise AjustesIncoherentes("ajustes.py: las teclas de saltar, seguir y salir (TECLA_PARA_SALTAR, TECLA_PARA_SEGUIR, "
-                                  "TECLA_PARA_SALIR) tienen que ser tres distintas.")
+        raise AjustesIncoherentes(
+            "ajustes.py: las teclas de saltar, seguir y salir (TECLA_PARA_SALTAR, TECLA_PARA_SEGUIR, "
+            "TECLA_PARA_SALIR) tienen que ser tres distintas."
+        )
 
 
 # ============================================================ los datos de un ejercicio y de una sesión
+
 
 class Ejercicio:
     """Un texto de práctica. Lo que hay que pulsar (`objetivo`) es el texto sin la sangría, con un Intro entre líneas."""
@@ -166,13 +228,13 @@ class Sesion:
         self.saltados = 0
         self.ppm = []
         self.precisiones = []
-        self.recientes = []              # los textos de los últimos ejercicios elegidos
-        self.turno = 0                   # cuántos ejercicios se han elegido
+        self.recientes = []  # los textos de los últimos ejercicios elegidos
+        self.turno = 0  # cuántos ejercicios se han elegido
         self.pista_dada = False
-        self.lineas = []                 # las líneas del historial leído y las de esta sesión: de ahí salen los símbolos débiles
-        self.carpeta_de_datos = None     # dónde se guarda (lo pone main)
+        self.lineas = []  # las líneas del historial leído y las de esta sesión: de ahí salen los símbolos débiles
+        self.carpeta_de_datos = None  # dónde se guarda (lo pone main)
         self.ruta_del_historial = None
-        self.sal = None                  # se lee o se crea al guardar por primera vez
+        self.sal = None  # se lee o se crea al guardar por primera vez
         self.puede_guardar = True
         self.motivo_de_no_guardar = ""
         self.intento_en_curso = None
@@ -182,12 +244,20 @@ class Sesion:
 
 # ============================================================ elegir el ejercicio siguiente
 
+
 def densidad_de(ejercicio, debiles):
     """Las apariciones de símbolos débiles entre todas las del ejercicio."""
     total = sum(ejercicio.apariciones.values())
     if total == 0:
         return 0
-    return sum(veces for simbolo, veces in ejercicio.apariciones.items() if simbolo in debiles) / total
+    return (
+        sum(
+            veces
+            for simbolo, veces in ejercicio.apariciones.items()
+            if simbolo in debiles
+        )
+        / total
+    )
 
 
 def elegir_ejercicio(ejercicios, debiles, sesion, azar):
@@ -197,11 +267,17 @@ def elegir_ejercicio(ejercicios, debiles, sesion, azar):
     de repaso (uno al azar). No repite los últimos ejercicios hasta donde lo permita el número que haya: se excluyen
     `min(NO_REPETIR_LOS_ULTIMOS, k - 1)` con `k` el número de textos DISTINTOS, y no los 5 sin más, porque con 5 o menos
     no quedaría ningún candidato. Si el banco trae dos ejercicios con el mismo texto, cuentan como uno."""
-    distintos = len({ejercicio.texto for ejercicio in ejercicios})   # los recientes se apartan por su texto: dos iguales son uno
+    distintos = len(
+        {ejercicio.texto for ejercicio in ejercicios}
+    )  # los recientes se apartan por su texto: dos iguales son uno
     cuantos = min(ajustes.NO_REPETIR_LOS_ULTIMOS, distintos - 1)
-    desde = max(0, len(sesion.recientes) - cuantos)       # sin el max, un índice negativo contaría desde el final
+    desde = max(
+        0, len(sesion.recientes) - cuantos
+    )  # sin el max, un índice negativo contaría desde el final
     excluidos = sesion.recientes[desde:] if cuantos > 0 else []
-    candidatos = [ejercicio for ejercicio in ejercicios if ejercicio.texto not in excluidos]
+    candidatos = [
+        ejercicio for ejercicio in ejercicios if ejercicio.texto not in excluidos
+    ]
     tanda = ajustes.EJERCICIOS_DE_INSISTENCIA + ajustes.EJERCICIOS_DE_REPASO
     elegido = None
     if debiles and sesion.turno % tanda < ajustes.EJERCICIOS_DE_INSISTENCIA:
@@ -211,15 +287,20 @@ def elegir_ejercicio(ejercicios, debiles, sesion, azar):
             if densidad > mejor_densidad:
                 elegido, mejor_densidad = ejercicio, densidad
     if elegido is None:
-        elegido = azar.choice(candidatos)              # repaso, o insistencia sin ningún candidato con débiles
+        elegido = azar.choice(
+            candidatos
+        )  # repaso, o insistencia sin ningún candidato con débiles
     sesion.turno += 1
     sesion.recientes.append(elegido.texto)
     if len(sesion.recientes) > ajustes.NO_REPETIR_LOS_ULTIMOS:
-        sesion.recientes = sesion.recientes[len(sesion.recientes) - ajustes.NO_REPETIR_LOS_ULTIMOS:]
+        sesion.recientes = sesion.recientes[
+            len(sesion.recientes) - ajustes.NO_REPETIR_LOS_ULTIMOS :
+        ]
     return elegido
 
 
 # ============================================================ la tecleada de un ejercicio y cada tecla
+
 
 class Intento:
     """La tecleada de un ejercicio, mientras ocurre y cuando acaba (el esquema la llama «la tecleada»)."""
@@ -227,13 +308,15 @@ class Intento:
     def __init__(self, ejercicio):
         self.ejercicio = ejercicio
         self.posicion = 0
-        self.marcadas = set()                # las posiciones que ya tienen su fallo
-        self.aciertos = {}                   # símbolo -> veces
-        self.fallos = {}                     # símbolo -> veces
-        self.intervalos = {}                 # símbolo -> lista de milisegundos, con el tope
+        self.marcadas = set()  # las posiciones que ya tienen su fallo
+        self.aciertos = {}  # símbolo -> veces
+        self.fallos = {}  # símbolo -> veces
+        self.intervalos = {}  # símbolo -> lista de milisegundos, con el tope
         self.acertados = 0
         self.instante_primera = None
-        self.instante_anterior = None        # la última pulsación CONTADA (acertada o fallada), nunca una ignorada
+        self.instante_anterior = (
+            None  # la última pulsación CONTADA (acertada o fallada), nunca una ignorada
+        )
         self.instante_ultimo_acierto = None
         self.activo_ms = 0
         self.salto = None
@@ -298,7 +381,7 @@ def contar_acierto(intento, evento):
         intento.aciertos[esperado] = intento.aciertos.get(esperado, 0) + 1
         anotar_intervalo(intento, esperado, evento.instante)
     intento.acertados += 1
-    intento.posicion += 1                         # la sangría no se teclea: no está en el objetivo
+    intento.posicion += 1  # la sangría no se teclea: no está en el objetivo
     intento.instante_ultimo_acierto = evento.instante
     if intento.posicion == len(intento.ejercicio.objetivo):
         intento.terminado = True
@@ -342,10 +425,17 @@ def procesar_evento(intento, evento):
         return "salto"
     if intento.instante_primera is None:
         intento.instante_primera = evento.instante
-    if intento.instante_anterior is not None:       # el tiempo activo se recorta a RECORTE_DE_PAUSA; el intervalo anotado, no
-        intento.activo_ms += min(max(0, evento.instante - intento.instante_anterior), ajustes.RECORTE_DE_PAUSA * MILISEGUNDOS_POR_SEGUNDO)
+    if (
+        intento.instante_anterior is not None
+    ):  # el tiempo activo se recorta a RECORTE_DE_PAUSA; el intervalo anotado, no
+        intento.activo_ms += min(
+            max(0, evento.instante - intento.instante_anterior),
+            ajustes.RECORTE_DE_PAUSA * MILISEGUNDOS_POR_SEGUNDO,
+        )
     if juzgar_caracter(intento, evento) == "acierto":
-        contar_acierto(intento, evento)             # anotar_intervalo lee instante_anterior ANTES de que lo cambiemos aquí abajo
+        contar_acierto(
+            intento, evento
+        )  # anotar_intervalo lee instante_anterior ANTES de que lo cambiemos aquí abajo
         palabra = "terminado" if intento.terminado else "acierto"
     elif contar_fallo(intento, evento):
         palabra = "fallo"
@@ -356,6 +446,7 @@ def procesar_evento(intento, evento):
 
 
 # ============================================================ lo que sale de leer una línea con los ajustes vigentes
+
 
 def fallo_del_salto(salto):
     """El símbolo al que se le cuenta el fallo de un salto, o None. Con el ajuste vigente.
@@ -382,8 +473,16 @@ def observaciones_de(linea):
     recorte = ajustes.RECORTE_DE_PAUSA * MILISEGUNDOS_POR_SEGUNDO
     observaciones = {}
     for simbolo, datos in linea["simbolos"].items():
-        tiempos = [min(milisegundos, recorte) for milisegundos in datos["intervalos"] if milisegundos > ajustes.INTERVALO_IMPOSIBLE]
-        observaciones[simbolo] = {"aciertos": datos["aciertos"], "fallos": datos["fallos"], "tiempos": tiempos}
+        tiempos = [
+            min(milisegundos, recorte)
+            for milisegundos in datos["intervalos"]
+            if milisegundos > ajustes.INTERVALO_IMPOSIBLE
+        ]
+        observaciones[simbolo] = {
+            "aciertos": datos["aciertos"],
+            "fallos": datos["fallos"],
+            "tiempos": tiempos,
+        }
     if "salto" in linea:
         simbolo = fallo_del_salto(linea["salto"])
         if simbolo is not None:
@@ -394,6 +493,7 @@ def observaciones_de(linea):
 
 
 # ============================================================ el resultado, la línea del historial y el resumen
+
 
 def como_acabo(intento):
     """«terminado», «saltado con algo», «saltado sin teclear», «interrumpido con algo» o «interrumpido sin teclear».
@@ -421,7 +521,7 @@ def calcular_resultado(intento):
 def huella_de(texto, sal):
     """Los primeros LARGO_DE_LA_HUELLA caracteres hexadecimales de sha256(sal + «\\n» + texto)."""
     resumen = hashlib.sha256((sal + "\n" + texto).encode("utf-8")).hexdigest()
-    return resumen[:ajustes.LARGO_DE_LA_HUELLA]
+    return resumen[: ajustes.LARGO_DE_LA_HUELLA]
 
 
 def armar_linea(intento, huella, fecha):
@@ -431,7 +531,12 @@ def armar_linea(intento, huella, fecha):
     donde eso ocurre, y por eso dos tecleadas con los mismos intervalos en distinto orden dejan la misma línea.
     Nunca lleva el texto tecleado ni el orden de las teclas. `fecha` llega ya escrita (este módulo no mira el reloj)."""
     tope = ajustes.TOPE_DE_INTERVALO * MILISEGUNDOS_POR_SEGUNDO
-    linea = {"version": ajustes.VERSION_DEL_FORMATO, "fecha": fecha, "huella": huella, "caracteres": len(intento.ejercicio.objetivo)}
+    linea = {
+        "version": ajustes.VERSION_DEL_FORMATO,
+        "fecha": fecha,
+        "huella": huella,
+        "caracteres": len(intento.ejercicio.objetivo),
+    }
     if intento.terminado:
         resultado = calcular_resultado(intento)
         linea["ppm"] = round(resultado["ppm"], DECIMALES_DE_LA_VELOCIDAD)
@@ -440,9 +545,18 @@ def armar_linea(intento, huella, fecha):
     else:
         linea["incompleto"] = True
     linea["simbolos"] = {}
-    for simbolo in sorted(set(intento.aciertos) | set(intento.fallos) | set(intento.intervalos)):
-        intervalos = sorted(min(milisegundos, tope) for milisegundos in intento.intervalos.get(simbolo, []))
-        linea["simbolos"][simbolo] = {"aciertos": intento.aciertos.get(simbolo, 0), "fallos": intento.fallos.get(simbolo, 0), "intervalos": intervalos}
+    for simbolo in sorted(
+        set(intento.aciertos) | set(intento.fallos) | set(intento.intervalos)
+    ):
+        intervalos = sorted(
+            min(milisegundos, tope)
+            for milisegundos in intento.intervalos.get(simbolo, [])
+        )
+        linea["simbolos"][simbolo] = {
+            "aciertos": intento.aciertos.get(simbolo, 0),
+            "fallos": intento.fallos.get(simbolo, 0),
+            "intervalos": intervalos,
+        }
     if intento.salto is not None:
         linea["salto"] = dict(intento.salto)
     return linea
@@ -452,18 +566,30 @@ def resumir_sesion(sesion, debiles, ejercicios):
     """El diccionario `resumen`: terminados, saltados, las medias (o None si no hubo ninguno terminado), los
     símbolos débiles de ese momento y los débiles que ningún ejercicio tiene."""
     media_de_ppm = sum(sesion.ppm) / len(sesion.ppm) if sesion.ppm else None
-    media_de_precision = sum(sesion.precisiones) / len(sesion.precisiones) if sesion.precisiones else None
+    media_de_precision = (
+        sum(sesion.precisiones) / len(sesion.precisiones)
+        if sesion.precisiones
+        else None
+    )
     en_algun_ejercicio = set()
     for ejercicio in ejercicios:
         en_algun_ejercicio |= ejercicio.simbolos
-    return {"terminados": sesion.terminados, "saltados": sesion.saltados, "ppm": media_de_ppm, "precision": media_de_precision,
-            "debiles": sorted(debiles), "sin_textos": sorted(simbolo for simbolo in debiles if simbolo not in en_algun_ejercicio)}
+    return {
+        "terminados": sesion.terminados,
+        "saltados": sesion.saltados,
+        "ppm": media_de_ppm,
+        "precision": media_de_precision,
+        "debiles": sorted(debiles),
+        "sin_textos": sorted(
+            simbolo for simbolo in debiles if simbolo not in en_algun_ejercicio
+        ),
+    }
 
 
 # ============================================================ los textos: separar y validar los ejercicios
 
 SEPARADOR_DE_EJERCICIOS = "---"
-PRIMER_CARACTER_IMPRIMIBLE = " "          # ASCII imprimible: del espacio a la tilde
+PRIMER_CARACTER_IMPRIMIBLE = " "  # ASCII imprimible: del espacio a la tilde
 ULTIMO_CARACTER_IMPRIMIBLE = "~"
 
 
@@ -489,33 +615,53 @@ def validar_ejercicio(crudo, tema):
     línea y las líneas en blanco. Vale con de 1 a LINEAS_MAXIMAS líneas de hasta ANCHO_MAXIMO caracteres, solo ASCII
     imprimible, sangrías en múltiplos de SANGRIA, de CARACTERES_MINIMOS a CARACTERES_MAXIMOS tecleables (la sangría no se
     teclea) y al menos SIMBOLOS_MINIMOS símbolos (se cuentan los caracteres de puntuación, no los distintos)."""
-    lineas = [linea.replace("\t", " " * ajustes.SANGRIA).rstrip(" ") for linea in crudo.replace("\r\n", "\n").split("\n")]
+    lineas = [
+        linea.replace("\t", " " * ajustes.SANGRIA).rstrip(" ")
+        for linea in crudo.replace("\r\n", "\n").split("\n")
+    ]
     lineas = [linea for linea in lineas if linea.strip(" ") != ""]
     if not lineas:
         raise EjercicioRechazado("el ejercicio está vacío")
     if len(lineas) > ajustes.LINEAS_MAXIMAS:
-        raise EjercicioRechazado(f"tiene {len(lineas)} líneas (el máximo es {ajustes.LINEAS_MAXIMAS})")
+        raise EjercicioRechazado(
+            f"tiene {len(lineas)} líneas (el máximo es {ajustes.LINEAS_MAXIMAS})"
+        )
     for linea in lineas:
         if len(linea) > ajustes.ANCHO_MAXIMO:
-            raise EjercicioRechazado(f"una línea mide {len(linea)} caracteres (el máximo es {ajustes.ANCHO_MAXIMO})")
+            raise EjercicioRechazado(
+                f"una línea mide {len(linea)} caracteres (el máximo es {ajustes.ANCHO_MAXIMO})"
+            )
     for linea in lineas:
         for caracter in linea:
-            if caracter < PRIMER_CARACTER_IMPRIMIBLE or caracter > ULTIMO_CARACTER_IMPRIMIBLE:
-                raise EjercicioRechazado(f"tiene un carácter que no es ASCII imprimible: {caracter!r}")
+            if (
+                caracter < PRIMER_CARACTER_IMPRIMIBLE
+                or caracter > ULTIMO_CARACTER_IMPRIMIBLE
+            ):
+                raise EjercicioRechazado(
+                    f"tiene un carácter que no es ASCII imprimible: {caracter!r}"
+                )
     for linea in lineas:
         sangria = len(linea) - len(linea.lstrip(" "))
         if sangria % ajustes.SANGRIA != 0:
-            raise EjercicioRechazado(f"la sangría de una línea ({sangria} espacios) no es múltiplo de {ajustes.SANGRIA}")
+            raise EjercicioRechazado(
+                f"la sangría de una línea ({sangria} espacios) no es múltiplo de {ajustes.SANGRIA}"
+            )
     ejercicio = Ejercicio("\n".join(lineas), tema)
     tecleables = len(ejercicio.objetivo)
     if tecleables < ajustes.CARACTERES_MINIMOS:
-        raise EjercicioRechazado(f"tiene {tecleables} caracteres tecleables (el mínimo es {ajustes.CARACTERES_MINIMOS})")
+        raise EjercicioRechazado(
+            f"tiene {tecleables} caracteres tecleables (el mínimo es {ajustes.CARACTERES_MINIMOS})"
+        )
     if tecleables > ajustes.CARACTERES_MAXIMOS:
-        raise EjercicioRechazado(f"tiene {tecleables} caracteres tecleables (el máximo es {ajustes.CARACTERES_MAXIMOS})")
+        raise EjercicioRechazado(
+            f"tiene {tecleables} caracteres tecleables (el máximo es {ajustes.CARACTERES_MAXIMOS})"
+        )
     simbolos = sum(ejercicio.apariciones.values())
     if simbolos < ajustes.SIMBOLOS_MINIMOS:
         palabra = "símbolo" if simbolos == 1 else "símbolos"
-        raise EjercicioRechazado(f"tiene solo {simbolos} {palabra} (el mínimo es {ajustes.SIMBOLOS_MINIMOS})")
+        raise EjercicioRechazado(
+            f"tiene solo {simbolos} {palabra} (el mínimo es {ajustes.SIMBOLOS_MINIMOS})"
+        )
     return ejercicio
 
 
@@ -532,16 +678,23 @@ def es_un_simbolo(valor):
 def validar_linea(dato):
     """Devuelve la misma línea si se entiende; si no, lanza LineaRota diciendo qué falla.
 
-    Lo que se entiende: una línea de la versión que lee este programa, con sus campos del tipo que toca. Los campos que
-    no conoce se ignoran (una versión futura puede añadir). Las letras, los dígitos y los espacios no se guardan nunca
-   : una clave de `simbolos` que no es un símbolo no es de este programa. Quien la captura es leer_historial."""
+     Lo que se entiende: una línea de la versión que lee este programa, con sus campos del tipo que toca. Los campos que
+     no conoce se ignoran (una versión futura puede añadir). Las letras, los dígitos y los espacios no se guardan nunca
+    : una clave de `simbolos` que no es un símbolo no es de este programa. Quien la captura es leer_historial."""
     if not isinstance(dato, dict):
-        raise LineaRota("no es una línea del historial: tiene que ser un objeto de JSON.")
+        raise LineaRota(
+            "no es una línea del historial: tiene que ser un objeto de JSON."
+        )
     for campo in ("version", "fecha", "huella", "caracteres", "simbolos"):
         if campo not in dato:
             raise LineaRota(f"falta el campo `{campo}`.")
-    if not es_un_entero(dato["version"]) or dato["version"] != ajustes.VERSION_DEL_FORMATO:
-        raise LineaRota(f"la versión {dato['version']!r} no es la que lee este programa ({ajustes.VERSION_DEL_FORMATO}).")
+    if (
+        not es_un_entero(dato["version"])
+        or dato["version"] != ajustes.VERSION_DEL_FORMATO
+    ):
+        raise LineaRota(
+            f"la versión {dato['version']!r} no es la que lee este programa ({ajustes.VERSION_DEL_FORMATO})."
+        )
     for campo in ("fecha", "huella"):
         if not isinstance(dato[campo], str):
             raise LineaRota(f"el campo `{campo}` tiene que ser un texto.")
@@ -554,7 +707,9 @@ def validar_linea(dato):
             if campo not in dato:
                 raise LineaRota(f"falta el campo `{campo}`.")
             if not es_un_numero(dato[campo]) or dato[campo] < 0:
-                raise LineaRota(f"el campo `{campo}` tiene que ser un número no negativo.")
+                raise LineaRota(
+                    f"el campo `{campo}` tiene que ser un número no negativo."
+                )
         if dato["precision"] > 1:
             raise LineaRota("el campo `precision` tiene que estar entre 0 y 1.")
     if not isinstance(dato["simbolos"], dict):
@@ -563,16 +718,24 @@ def validar_linea(dato):
         if not es_un_simbolo(clave):
             raise LineaRota(f"`simbolos` trae {clave!r}, que no es un símbolo.")
         if not isinstance(datos, dict):
-            raise LineaRota(f"los datos del símbolo {clave!r} tienen que ser un diccionario.")
+            raise LineaRota(
+                f"los datos del símbolo {clave!r} tienen que ser un diccionario."
+            )
         for campo in CAMPOS_DE_UN_SIMBOLO:
             if campo not in datos:
                 raise LineaRota(f"falta `{campo}` en el símbolo {clave!r}.")
         for campo in ("aciertos", "fallos"):
             if not es_un_entero(datos[campo]) or datos[campo] < 0:
-                raise LineaRota(f"`{campo}` del símbolo {clave!r} tiene que ser un entero no negativo.")
+                raise LineaRota(
+                    f"`{campo}` del símbolo {clave!r} tiene que ser un entero no negativo."
+                )
         intervalos = datos["intervalos"]
-        if not isinstance(intervalos, list) or not all(es_un_entero(ms) and ms >= 0 for ms in intervalos):
-            raise LineaRota(f"`intervalos` del símbolo {clave!r} tiene que ser una lista de milisegundos enteros no negativos.")
+        if not isinstance(intervalos, list) or not all(
+            es_un_entero(ms) and ms >= 0 for ms in intervalos
+        ):
+            raise LineaRota(
+                f"`intervalos` del símbolo {clave!r} tiene que ser una lista de milisegundos enteros no negativos."
+            )
     if "salto" in dato:
         validar_el_salto(dato["salto"])
     return dato
@@ -582,7 +745,9 @@ def validar_el_salto(salto):
     if not isinstance(salto, dict):
         raise LineaRota("el campo `salto` tiene que ser un diccionario.")
     if salto.get("clase") not in CLASES_DEL_SALTO:
-        raise LineaRota(f"`salto` trae una `clase` que no vale: {salto.get('clase')!r}.")
+        raise LineaRota(
+            f"`salto` trae una `clase` que no vale: {salto.get('clase')!r}."
+        )
     if not isinstance(salto.get("fallo_previo"), bool):
         raise LineaRota("`salto` necesita `fallo_previo`, verdadero o falso.")
     if salto["clase"] == "simbolo" and not es_un_simbolo(salto.get("simbolo")):
@@ -592,6 +757,7 @@ def validar_el_salto(salto):
 
 
 # ============================================================ los símbolos débiles
+
 
 def mediana_de(valores):
     """La mediana de una lista de números, o None si está vacía."""
@@ -611,14 +777,20 @@ def veredicto_de(apariciones, fallos, tiempo_medio, mediana, era_debil):
     un símbolo débil sigue siéndolo hasta que baje de FALLO_PARA_DEJAR_DE_SERLO y de LENTITUD_PARA_DEJAR_DE_SERLO."""
     if apariciones < ajustes.MINIMO_DE_APARICIONES:
         return "sin_datos"
-    hay_lentitud = tiempo_medio is not None and mediana is not None      # un símbolo muerto no tiene tiempo: solo cuentan los fallos
+    hay_lentitud = (
+        tiempo_medio is not None and mediana is not None
+    )  # un símbolo muerto no tiene tiempo: solo cuentan los fallos
     if fallos * CIEN_POR_CIEN >= ajustes.FALLO_PARA_SER_DEBIL * apariciones:
         return "debil"
     if hay_lentitud and tiempo_medio >= ajustes.LENTITUD_PARA_SER_DEBIL * mediana:
         return "debil"
     if era_debil:
-        pocos_fallos = fallos * CIEN_POR_CIEN < ajustes.FALLO_PARA_DEJAR_DE_SERLO * apariciones
-        poco_lento = (not hay_lentitud) or tiempo_medio < ajustes.LENTITUD_PARA_DEJAR_DE_SERLO * mediana
+        pocos_fallos = (
+            fallos * CIEN_POR_CIEN < ajustes.FALLO_PARA_DEJAR_DE_SERLO * apariciones
+        )
+        poco_lento = (
+            not hay_lentitud
+        ) or tiempo_medio < ajustes.LENTITUD_PARA_DEJAR_DE_SERLO * mediana
         if not (pocos_fallos and poco_lento):
             return "debil"
     return "normal"
@@ -631,24 +803,36 @@ def decidir_debiles(lineas):
     anterior, y no se guarda. Quedarse solo con la ventana final haría desaparecer la histéresis. La ventana de
     cada símbolo se forma con líneas enteras, hasta llegar a VENTANA_DE_APARICIONES o más: una línea no se parte."""
     estados = {}
-    ventanas = {}      # símbolo -> lista de aportaciones (apariciones, fallos, suma de tiempos, cuántos tiempos)
-    totales = {}       # símbolo -> [apariciones, fallos, suma de tiempos, cuántos tiempos], sumados
+    ventanas = {}  # símbolo -> lista de aportaciones (apariciones, fallos, suma de tiempos, cuántos tiempos)
+    totales = {}  # símbolo -> [apariciones, fallos, suma de tiempos, cuántos tiempos], sumados
     for linea in lineas:
         for simbolo, datos in observaciones_de(linea).items():
-            aportacion = (datos["aciertos"] + datos["fallos"], datos["fallos"], sum(datos["tiempos"]), len(datos["tiempos"]))
+            aportacion = (
+                datos["aciertos"] + datos["fallos"],
+                datos["fallos"],
+                sum(datos["tiempos"]),
+                len(datos["tiempos"]),
+            )
             ventana = ventanas.setdefault(simbolo, [])
             total = totales.setdefault(simbolo, [0, 0, 0, 0])
             ventana.append(aportacion)
             for lugar in range(len(total)):
                 total[lugar] += aportacion[lugar]
-            while len(ventana) > 1 and total[0] - ventana[0][0] >= ajustes.VENTANA_DE_APARICIONES:
+            while (
+                len(ventana) > 1
+                and total[0] - ventana[0][0] >= ajustes.VENTANA_DE_APARICIONES
+            ):
                 mas_antigua = ventana.pop(0)
                 for lugar in range(len(total)):
                     total[lugar] -= mas_antigua[lugar]
         medias = {}
         for simbolo, total in totales.items():
-            if simbolo in ajustes.TECLAS_MUERTAS or total[3] == 0 or total[0] < ajustes.MINIMO_DE_APARICIONES:
-                continue                                    # los muertos no entran en la mediana; sin datos, tampoco
+            if (
+                simbolo in ajustes.TECLAS_MUERTAS
+                or total[3] == 0
+                or total[0] < ajustes.MINIMO_DE_APARICIONES
+            ):
+                continue  # los muertos no entran en la mediana; sin datos, tampoco
             medias[simbolo] = total[2] / total[3]
         mediana = None
         if len(medias) >= ajustes.MINIMO_DE_SIMBOLOS_PARA_LA_MEDIANA:
@@ -657,6 +841,8 @@ def decidir_debiles(lineas):
             media = None
             if simbolo not in ajustes.TECLAS_MUERTAS and total[3] > 0:
                 media = total[2] / total[3]
-            estados[simbolo] = veredicto_de(total[0], total[1], media, mediana, estados.get(simbolo) == "debil")
+            estados[simbolo] = veredicto_de(
+                total[0], total[1], media, mediana, estados.get(simbolo) == "debil"
+            )
     debiles = {simbolo for simbolo, estado in estados.items() if estado == "debil"}
     return estados, debiles

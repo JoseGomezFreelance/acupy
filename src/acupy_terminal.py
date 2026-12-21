@@ -20,6 +20,7 @@ Cómo se usa (así lo hace `main`, en acupy.py):
 
 Solo biblioteca estándar (os, select, signal, sys, time, tty, termios): macOS y Linux.
 """
+
 import os
 import select
 import signal
@@ -37,6 +38,9 @@ except ImportError:
     # Razón: termios y tty no existen en Windows; sin ellos no se arranca, pero con un aviso claro y no con una traza.
     termios = None
     tty = None
+
+# fmt: off
+# (el formateador no entra aquí: cada constante, en su línea y con su comentario al lado)
 
 # ---- Lo que no son ajustes: hechos del teclado y de la terminal, con nombre. Lo que decide algo, en ajustes.py.
 MILISEGUNDOS_POR_SEGUNDO = 1000  # para pasar de segundos a milisegundos
@@ -75,16 +79,20 @@ NOMBRES_DE_CONTROL = {
     b"\r": "\n", b"\n": "\n", b"\t": "tab", b"\x7f": "retroceso", b"\x08": "retroceso",
     b"\x1b": "esc", b"\x04": "ctrl-d", b"\x03": "ctrl-c", b"\x0e": "ctrl-n",
 }
+# fmt: on
 
 
 # ============================================================ ¿hay terminal?
+
 
 def comprobar_terminal(columnas_minimas):
     """No hace nada si hay una terminal de verdad y mide lo que hace falta; si no, lanza SinTerminal."""
     if termios is None:
         raise SinTerminal("Acupy necesita termios (macOS o Linux).")
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
-        raise SinTerminal("Acupy necesita una terminal de verdad: lánzalo sin redirigir la entrada ni la salida.")
+        raise SinTerminal(
+            "Acupy necesita una terminal de verdad: lánzalo sin redirigir la entrada ni la salida."
+        )
     try:
         columnas = os.get_terminal_size(sys.stdout.fileno()).columns
     except OSError as error:
@@ -93,10 +101,13 @@ def comprobar_terminal(columnas_minimas):
         faltan = columnas_minimas - columnas
         palabra = "Falta" if faltan == 1 else "Faltan"
         plural = "columna" if faltan == 1 else "columnas"
-        raise SinTerminal(f"{palabra} {faltan} {plural}: la terminal mide {columnas} y hacen falta {columnas_minimas}.")
+        raise SinTerminal(
+            f"{palabra} {faltan} {plural}: la terminal mide {columnas} y hacen falta {columnas_minimas}."
+        )
 
 
 # ============================================================ la terminal en crudo, y devuelta
+
 
 def guardar_atributos(fd):
     """Los atributos de la terminal tal como están ahora, para devolverlos al salir."""
@@ -157,7 +168,9 @@ def instalar_senales(fd, antes, sesion):
     def suspender(numero, marco):
         devolver_terminal(fd, antes)  # mientras duerme, la terminal es la de siempre
         signal.signal(signal.SIGTSTP, signal.SIG_DFL)
-        os.kill(os.getpid(), signal.SIGTSTP)  # aquí se para el programa, hasta que llegue un fg
+        os.kill(
+            os.getpid(), signal.SIGTSTP
+        )  # aquí se para el programa, hasta que llegue un fg
         signal.signal(signal.SIGTSTP, suspender)  # al despertar sigue por aquí
         entrar_en_modo_crudo(fd)
         sesion.repintar = True
@@ -173,6 +186,7 @@ def instalar_senales(fd, antes, sesion):
 
 
 # ============================================================ leer una tecla
+
 
 def hay_mas(fd, espera):
     """¿Llega algo por la entrada antes de que pasen `espera` segundos?"""
@@ -208,7 +222,12 @@ def leer_una_secuencia_de_escape(fd):
         while len(datos) < LARGO_MAXIMO_DE_UNA_SECUENCIA:
             siguiente = leer_n(fd, UN_BYTE)
             datos += siguiente
-            if siguiente == b"" or PRIMER_BYTE_FINAL_DE_UNA_SECUENCIA <= siguiente[0] <= ULTIMO_BYTE_FINAL_DE_UNA_SECUENCIA:
+            if (
+                siguiente == b""
+                or PRIMER_BYTE_FINAL_DE_UNA_SECUENCIA
+                <= siguiente[0]
+                <= ULTIMO_BYTE_FINAL_DE_UNA_SECUENCIA
+            ):
                 break
     elif segundo == b"O":
         datos += leer_n(fd, UN_BYTE)
@@ -265,6 +284,7 @@ def leer_tecla(fd):
 
 # ============================================================ esperar una tecla de entre unas pocas
 
+
 def esperar_tecla(fd, permitidas):
     """Espera hasta que se pulsa una de las `permitidas` (o Ctrl-D, que siempre vale) y devuelve su nombre. Ignora las demás."""
     while True:
@@ -274,6 +294,7 @@ def esperar_tecla(fd, permitidas):
 
 
 # ============================================================ las pantallas: cada una en su función, enteras cada vez
+
 
 def pintar(texto, *estilos):
     """El texto con esos estilos; con NO_COLOR se quitan los colores y quedan el inverso y la negrita."""
@@ -287,7 +308,7 @@ def pintar(texto, *estilos):
 def recortar(texto, ancho):
     if len(texto) <= ancho:
         return texto
-    return texto[:ancho - 1] + "…"
+    return texto[: ancho - 1] + "…"
 
 
 def la_raya():
@@ -296,7 +317,10 @@ def la_raya():
 
 def texto_de_las_teclas(pares):
     """La línea de abajo, leyendo las teclas de los ajustes: «Intro: siguiente · q: salir»."""
-    return " · ".join(f"{NOMBRES_PARA_MOSTRAR.get(tecla, tecla)}: {lo_que_hace}" for tecla, lo_que_hace in pares)
+    return " · ".join(
+        f"{NOMBRES_PARA_MOSTRAR.get(tecla, tecla)}: {lo_que_hace}"
+        for tecla, lo_que_hace in pares
+    )
 
 
 def pintar_un_caracter(mostrado, lugar, intento):
@@ -328,19 +352,30 @@ def componer_ejercicio(ejercicio, intento, sesion, terminado=False):
             fila += pintar_un_caracter(caracter, lugar, intento)
             marcas += SIMBOLO_DE_UN_FALLO if lugar in intento.marcadas else " "
             lugar += 1
-        if numero < len(ejercicio.lineas) - 1:               # el Intro que cierra la línea también se teclea
+        if (
+            numero < len(ejercicio.lineas) - 1
+        ):  # el Intro que cierra la línea también se teclea
             fila += pintar_un_caracter(SIMBOLO_DE_INTRO, lugar, intento)
             marcas += SIMBOLO_DE_UN_FALLO if lugar in intento.marcadas else " "
             lugar += 1
         pantalla.append(fila)
-        if not CON_COLOR and SIMBOLO_DE_UN_FALLO in marcas:  # sin color, el fallo se marca con un símbolo debajo
+        if (
+            not CON_COLOR and SIMBOLO_DE_UN_FALLO in marcas
+        ):  # sin color, el fallo se marca con un símbolo debajo
             pantalla.append(marcas.rstrip())
     fallos = len(intento.marcadas)
     estado = f" {intento.acertados} de {len(ejercicio.objetivo)} caracteres · {fallos} {'fallo' if fallos == 1 else 'fallos'}"
     if terminado:
-        teclas = "Terminado · " + texto_de_las_teclas([(ajustes.TECLA_PARA_SEGUIR, "siguiente"), (ajustes.TECLA_PARA_SALIR, "salir")])
+        teclas = "Terminado · " + texto_de_las_teclas(
+            [
+                (ajustes.TECLA_PARA_SEGUIR, "siguiente"),
+                (ajustes.TECLA_PARA_SALIR, "salir"),
+            ]
+        )
     else:
-        teclas = texto_de_las_teclas([(ajustes.TECLA_PARA_SALTAR, "saltar"), (NOMBRE_DE_CTRL_C, "salir")])
+        teclas = texto_de_las_teclas(
+            [(ajustes.TECLA_PARA_SALTAR, "saltar"), (NOMBRE_DE_CTRL_C, "salir")]
+        )
     relleno = " " * max(1, ancho - len(estado) - len(teclas) - 1)
     pantalla += ["", la_raya(), estado + relleno + pintar(teclas, CIAN)]
     return "\n".join(pantalla) + "\n"
@@ -348,7 +383,9 @@ def componer_ejercicio(ejercicio, intento, sesion, terminado=False):
 
 def pintar_ejercicio(ejercicio, intento, sesion, salida, terminado=False):
     """Pinta la pantalla del ejercicio en curso, entera. `salida` es sys.stdout o, en las pruebas, un io.StringIO."""
-    salida.write(LIMPIAR_LA_PANTALLA + componer_ejercicio(ejercicio, intento, sesion, terminado))
+    salida.write(
+        LIMPIAR_LA_PANTALLA + componer_ejercicio(ejercicio, intento, sesion, terminado)
+    )
     salida.flush()
 
 
@@ -363,9 +400,15 @@ def lineas_de_los_avisos(avisos):
     así en los dos sitios se ven los mismos avisos, y se ve por qué no valía cada ejercicio. Un aviso más largo que la
     pantalla se parte en varias líneas (no se recorta: lleva rutas, y una ruta recortada no sirve)."""
     lineas = []
-    for aviso in avisos[:ajustes.MAXIMO_DE_AVISOS]:
-        lineas += textwrap.wrap(aviso, width=ajustes.COLUMNAS_MINIMAS, initial_indent=PREFIJO_DE_UN_AVISO, subsequent_indent=SANGRIA_DE_LA_CONTINUACION,
-                                break_long_words=True, break_on_hyphens=False) or [PREFIJO_DE_UN_AVISO.rstrip()]
+    for aviso in avisos[: ajustes.MAXIMO_DE_AVISOS]:
+        lineas += textwrap.wrap(
+            aviso,
+            width=ajustes.COLUMNAS_MINIMAS,
+            initial_indent=PREFIJO_DE_UN_AVISO,
+            subsequent_indent=SANGRIA_DE_LA_CONTINUACION,
+            break_long_words=True,
+            break_on_hyphens=False,
+        ) or [PREFIJO_DE_UN_AVISO.rstrip()]
     if len(avisos) > ajustes.MAXIMO_DE_AVISOS:
         lineas.append(f"  y {len(avisos) - ajustes.MAXIMO_DE_AVISOS} más")
     return lineas
@@ -382,20 +425,44 @@ SIN_NINGUN_EJERCICIO = "ningún ejercicio terminado"
 def dibujar_barra(proporcion):
     """La barra de diez fragmentos y el tanto por ciento: «[█████████░] 96%». `proporcion` va de 0 a 1."""
     llenos = int(proporcion * FRAGMENTOS_DE_LA_BARRA)
-    barra = FRAGMENTO_LLENO * llenos + FRAGMENTO_VACIO * (FRAGMENTOS_DE_LA_BARRA - llenos)
+    barra = FRAGMENTO_LLENO * llenos + FRAGMENTO_VACIO * (
+        FRAGMENTOS_DE_LA_BARRA - llenos
+    )
     return f"[{barra}] {round(proporcion * TANTO_POR_CIENTO)}%"
 
 
 def componer_resultado(resultado, intento, sesion):
     """El texto de la pantalla del final de un ejercicio: velocidad, precisión y símbolos fallados."""
-    fallados = SEPARADOR_DE_SIMBOLOS.join(sorted(simbolo for simbolo, veces in intento.fallos.items() if veces > 0)) or "ninguno"
-    pantalla = [pintar(" EJERCICIO TERMINADO", NEGRITA, VERDE), la_raya(),
-                f"  velocidad   {round(resultado['ppm'])} ppm",
-                f"  precisión   {dibujar_barra(resultado['precision'])}",
-                f"  símbolos en que se falló:  {fallados}"]
+    fallados = (
+        SEPARADOR_DE_SIMBOLOS.join(
+            sorted(simbolo for simbolo, veces in intento.fallos.items() if veces > 0)
+        )
+        or "ninguno"
+    )
+    pantalla = [
+        pintar(" EJERCICIO TERMINADO", NEGRITA, VERDE),
+        la_raya(),
+        f"  velocidad   {round(resultado['ppm'])} ppm",
+        f"  precisión   {dibujar_barra(resultado['precision'])}",
+        f"  símbolos en que se falló:  {fallados}",
+    ]
     if not sesion.puede_guardar:
-        pantalla.append(pintar(f"  no se guarda: {sesion.motivo_de_no_guardar}", AMARILLO))
-    pantalla += [la_raya(), "  " + pintar(texto_de_las_teclas([(ajustes.TECLA_PARA_SEGUIR, "siguiente"), (ajustes.TECLA_PARA_SALIR, "salir")]), CIAN)]
+        pantalla.append(
+            pintar(f"  no se guarda: {sesion.motivo_de_no_guardar}", AMARILLO)
+        )
+    pantalla += [
+        la_raya(),
+        "  "
+        + pintar(
+            texto_de_las_teclas(
+                [
+                    (ajustes.TECLA_PARA_SEGUIR, "siguiente"),
+                    (ajustes.TECLA_PARA_SALIR, "salir"),
+                ]
+            ),
+            CIAN,
+        ),
+    ]
     return "\n".join(pantalla) + "\n"
 
 
@@ -413,14 +480,19 @@ def componer_resumen(resumen):
         velocidad = f"{round(resumen['ppm'])} ppm"
         precision = dibujar_barra(resumen["precision"])
     debiles = SEPARADOR_DE_SIMBOLOS.join(resumen["debiles"]) or "ninguno"
-    pantalla = [pintar(" RESUMEN DE LA SESIÓN", NEGRITA, AMARILLO), la_raya(),
-                f"  ejercicios terminados   {resumen['terminados']}",
-                f"  ejercicios saltados     {resumen['saltados']}",
-                f"  velocidad media         {velocidad}",
-                f"  precisión media         {precision}",
-                f"  símbolos débiles ahora  {debiles}"]
+    pantalla = [
+        pintar(" RESUMEN DE LA SESIÓN", NEGRITA, AMARILLO),
+        la_raya(),
+        f"  ejercicios terminados   {resumen['terminados']}",
+        f"  ejercicios saltados     {resumen['saltados']}",
+        f"  velocidad media         {velocidad}",
+        f"  precisión media         {precision}",
+        f"  símbolos débiles ahora  {debiles}",
+    ]
     if resumen["sin_textos"]:
-        pantalla.append(f"  no hay textos con  {SEPARADOR_DE_SIMBOLOS.join(resumen['sin_textos'])} : genera más")
+        pantalla.append(
+            f"  no hay textos con  {SEPARADOR_DE_SIMBOLOS.join(resumen['sin_textos'])} : genera más"
+        )
     return "\n".join(pantalla) + "\n"
 
 
@@ -432,10 +504,19 @@ def pintar_resumen(resumen, salida):
 
 def componer_avisos(avisos):
     """El texto de la pantalla de avisos de carga: hasta MAXIMO_DE_AVISOS y cuántos más hay."""
-    pantalla = [pintar(f" AVISOS DE CARGA ({len(avisos)})", NEGRITA, AMARILLO), la_raya()]
+    pantalla = [
+        pintar(f" AVISOS DE CARGA ({len(avisos)})", NEGRITA, AMARILLO),
+        la_raya(),
+    ]
     for linea in lineas_de_los_avisos(avisos):
-        pantalla.append(pintar(linea, AMARILLO) if linea.startswith(PREFIJO_DE_UN_AVISO) else linea)
-    pantalla += [la_raya(), " " + pintar(texto_de_las_teclas([(ajustes.TECLA_PARA_SEGUIR, "empezar")]), CIAN)]
+        pantalla.append(
+            pintar(linea, AMARILLO) if linea.startswith(PREFIJO_DE_UN_AVISO) else linea
+        )
+    pantalla += [
+        la_raya(),
+        " "
+        + pintar(texto_de_las_teclas([(ajustes.TECLA_PARA_SEGUIR, "empezar")]), CIAN),
+    ]
     return "\n".join(pantalla) + "\n"
 
 
