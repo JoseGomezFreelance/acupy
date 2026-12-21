@@ -47,9 +47,8 @@ class PruebasDeLosErrores(unittest.TestCase):
 
     def test_capturar_la_base_captura_a_las_hijas(self):
         for error in LOS_ERRORES:
-            with self.subTest(error.__name__):
-                with self.assertRaises(ErrorDeAcupy):
-                    raise error("motivo")
+            with self.subTest(error.__name__), self.assertRaises(ErrorDeAcupy):
+                raise error("motivo")
 
     def test_SinEjercicios_lleva_los_avisos_de_la_carga_que_no_valia_y_sin_ellos_una_lista_vacia(
         self,

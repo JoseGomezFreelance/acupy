@@ -682,34 +682,40 @@ class PruebasDeEscribirUnaLinea(EnUnaCarpeta):
     ):
         escribir_linea(self.ruta, una_linea(huella="a" * 12))
         antes = self.leer_bytes()
-        with mock.patch("os.write", side_effect=KeyboardInterrupt):
-            with self.assertRaises(KeyboardInterrupt):
-                escribir_linea(self.ruta, una_linea(huella="b" * 12))
+        with (
+            mock.patch("os.write", side_effect=KeyboardInterrupt),
+            self.assertRaises(KeyboardInterrupt),
+        ):
+            escribir_linea(self.ruta, una_linea(huella="b" * 12))
         self.assertEqual(self.leer_bytes(), antes)
 
     def test_ec2_un_ctrl_c_justo_despues_de_escribir_deja_la_linea_entera(self):
-        with mock.patch("os.fsync", side_effect=KeyboardInterrupt):
-            with self.assertRaises(KeyboardInterrupt):
-                escribir_linea(self.ruta, una_linea())
+        with (
+            mock.patch("os.fsync", side_effect=KeyboardInterrupt),
+            self.assertRaises(KeyboardInterrupt),
+        ):
+            escribir_linea(self.ruta, una_linea())
         self.assertEqual(leer_historial(self.ruta), ([una_linea()], 0))
 
     def test_cierra_el_fichero_aunque_llegue_una_interrupcion(self):
         abiertos = []
+        cerrados = []
         verdadero_open, verdadero_close = os.open, os.close
-        with mock.patch(
-            "os.open",
-            side_effect=lambda *a, **k: (
-                abiertos.append(verdadero_open(*a, **k)) or abiertos[-1]
+        with (
+            mock.patch(
+                "os.open",
+                side_effect=lambda *a, **k: (
+                    abiertos.append(verdadero_open(*a, **k)) or abiertos[-1]
+                ),
             ),
-        ):
-            cerrados = []
-            with mock.patch(
+            mock.patch(
                 "os.close",
                 side_effect=lambda fd: cerrados.append(fd) or verdadero_close(fd),
-            ):
-                with mock.patch("os.write", side_effect=KeyboardInterrupt):
-                    with self.assertRaises(KeyboardInterrupt):
-                        escribir_linea(self.ruta, una_linea())
+            ),
+            mock.patch("os.write", side_effect=KeyboardInterrupt),
+            self.assertRaises(KeyboardInterrupt),
+        ):
+            escribir_linea(self.ruta, una_linea())
         self.assertEqual(abiertos, cerrados)
 
 
