@@ -370,8 +370,7 @@ def anotar_intervalo(intento, simbolo, instante):
         return
     milisegundos = max(0, instante - intento.instante_anterior)
     tope = ajustes.TOPE_DE_INTERVALO * MILISEGUNDOS_POR_SEGUNDO
-    if milisegundos > tope:
-        milisegundos = tope
+    milisegundos = min(milisegundos, tope)
     intento.intervalos.setdefault(simbolo, []).append(milisegundos)
 
 

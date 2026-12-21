@@ -132,8 +132,7 @@ class PruebasDeLosAjustes(unittest.TestCase):
                 )
 
     def test_un_ajuste_que_no_existe_no_se_inventa(self):
-        with self.assertRaises(AttributeError):
-            ajustes.TECLA_PARA_BORRAR
+        self.assertFalse(hasattr(ajustes, "TECLA_PARA_BORRAR"))
 
 
 if __name__ == "__main__":

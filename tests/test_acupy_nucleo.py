@@ -35,7 +35,7 @@ def codigo_del_nucleo():
     """El texto de acupy_nucleo.py sin docstrings ni comentarios: solo el código."""
     with open(RUTA, encoding="utf-8") as fichero:
         texto = fichero.read()
-    texto = re.sub(r'""".*?"""', "", texto, flags=re.S)
+    texto = re.sub(r'""".*?"""', "", texto, flags=re.DOTALL)
     return re.sub(r"#[^\n]*", "", texto)
 
 

@@ -3,6 +3,7 @@
 
 EL4 y EL5 son las que importan: con pocos ejercicios, excluir siempre los 5 últimos dejaría cero candidatos."""
 
+import itertools
 import unittest
 
 import ajustes
@@ -47,7 +48,7 @@ class PruebasDeElegirEjercicio(unittest.TestCase):
 
     def test_el4_con_dos_ejercicios_alternan(self):
         elegidos, _, _ = elegir_veces(ejercicios(2), set(), 8)
-        for anterior, siguiente in zip(elegidos, elegidos[1:]):
+        for anterior, siguiente in itertools.pairwise(elegidos):
             self.assertIsNot(anterior, siguiente)
 
     def test_el4_con_cinco_o_seis_ejercicios_tampoco_se_queda_sin_candidatos(self):
@@ -165,7 +166,7 @@ class PruebasDeElegirEjercicio(unittest.TestCase):
             Ejercicio("y = [3]", "c"),
         ]
         elegidos, _, _ = elegir_veces(lista, set(), 8)
-        for anterior, siguiente in zip(elegidos, elegidos[1:]):
+        for anterior, siguiente in itertools.pairwise(elegidos):
             self.assertNotEqual(anterior.texto, siguiente.texto)
 
     def test_el9_con_todos_los_textos_iguales_se_repite_sin_error(self):

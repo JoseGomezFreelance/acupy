@@ -269,7 +269,7 @@ def en_crudo(atributos):
 
 
 def sin_comentarios_ni_docstrings(texto):
-    texto = re.sub(r'""".*?"""', "", texto, flags=re.S)
+    texto = re.sub(r'""".*?"""', "", texto, flags=re.DOTALL)
     return re.sub(r"#[^\n]*", "", texto)
 
 
@@ -849,10 +849,10 @@ class PruebasConPty(unittest.TestCase):
 
     def test_sin_termios_avisa_sale_con_2_y_no_cae_con_una_traza(self):
         programa = (
-            "import sys\nsys.modules['termios'] = None\nsys.path.insert(0, %r)\n"
+            f"import sys\nsys.modules['termios'] = None\nsys.path.insert(0, {RAIZ!r})\n"
             "import acupy_terminal as t\nfrom acupy_nucleo import SinTerminal\n"
             "try:\n    t.comprobar_terminal(80)\nexcept SinTerminal as error:\n    print(error, file=sys.stderr)\n    sys.exit(2)\n"
-        ) % RAIZ
+        )
         proceso = subprocess.run(
             [sys.executable, "-c", programa], capture_output=True, check=False
         )

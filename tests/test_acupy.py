@@ -297,7 +297,7 @@ class PruebasDelPrograma(unittest.TestCase):
     def test_ctrl_n_salta_al_siguiente_ejercicio_sin_pantalla_de_resultado(self):
         self.banco(UNO, OTRO)
         proceso, maestro, _esclavo = self.arrancar()
-        primero = sin_escapes(self.ver(maestro, "ejercicio 1"))
+        self.ver(maestro, "ejercicio 1")
         os.write(maestro, b"\x0e")
         segundo = sin_escapes(self.ver(maestro, "ejercicio 2"))
         self.assertIn("ejercicio 2", segundo)

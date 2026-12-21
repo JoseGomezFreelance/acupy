@@ -64,7 +64,7 @@ FORMATO_DE_LA_FECHA = "%Y-%m-%dT%H:%M:%SZ"  # UTC
 
 
 def hora_utc():
-    return datetime.datetime.now(datetime.timezone.utc).strftime(FORMATO_DE_LA_FECHA)
+    return datetime.datetime.now(datetime.UTC).strftime(FORMATO_DE_LA_FECHA)
 
 
 def preparar_el_historial(sesion, carpeta, avisos):
