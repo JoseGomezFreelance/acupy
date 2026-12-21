@@ -658,7 +658,7 @@ class PruebasConPty(unittest.TestCase):
         self.comprobar_tras_salir(esclavo, maestro, original)
 
     def test_ctrl_z_devuelve_la_terminal_mientras_duerme_y_fg_la_pone_en_crudo(self):
-        proceso, maestro, esclavo = self.arrancar(SHELL_DE_JUGUETE % el_programa())
+        _proceso, maestro, esclavo = self.arrancar(SHELL_DE_JUGUETE % el_programa())
         original = termios.tcgetattr(esclavo)
         self.listo(maestro)
         os.write(maestro, b"\x1a")
@@ -729,7 +729,7 @@ class PruebasConPty(unittest.TestCase):
     def test_cerrar_la_ventana_no_cuelga_al_programa_y_sale_con_el_codigo_de_sighup(
         self,
     ):
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         self.listo(maestro)
         time.sleep(0.1)
         os.close(maestro)  # es lo que pasa cuando se cierra la ventana del terminal
@@ -739,7 +739,7 @@ class PruebasConPty(unittest.TestCase):
         """Cierra la ventana cuando solo ha llegado una parte de la tecla y SIGHUP no llega al programa: lo único que
         puede avisarle es el error de la segunda o la tercera lectura. Devuelve (código, lo que salió por stderr)."""
         with tempfile.TemporaryFile() as errores:
-            proceso, maestro, esclavo = self.arrancar(
+            proceso, maestro, _esclavo = self.arrancar(
                 el_programa(ignorar_sighup=True), stderr=errores
             )
             self.listo(maestro)
@@ -809,7 +809,7 @@ class PruebasConPty(unittest.TestCase):
         self.assertEqual(mal, 0, "la terminal tiene que quedar siempre como estaba")
 
     def test_cambiar_el_tamano_de_la_ventana_marca_repintar(self):
-        proceso, maestro, esclavo = self.arrancar()
+        _proceso, maestro, _esclavo = self.arrancar()
         self.listo(maestro)
         poner_tamano(
             maestro, FILAS_DE_LA_VENTANA, COLUMNAS_DE_LA_VENTANA + 10
@@ -855,7 +855,7 @@ class PruebasConPty(unittest.TestCase):
 
     def test_una_terminal_estrecha_no_arranca_y_dice_cuanto_falta(self):
         estrecha = ajustes.COLUMNAS_MINIMAS - 20
-        proceso, maestro, esclavo = self.arrancar(columnas=estrecha)
+        proceso, maestro, _esclavo = self.arrancar(columnas=estrecha)
         texto, _ = leer_hasta(maestro, "hacen falta")
         self.assertEqual(esperar(proceso), 2)
         self.assertIn(
@@ -864,7 +864,7 @@ class PruebasConPty(unittest.TestCase):
         )
 
     def test_con_justo_las_columnas_minimas_si_arranca(self):
-        proceso, maestro, esclavo = self.arrancar(columnas=ajustes.COLUMNAS_MINIMAS)
+        proceso, maestro, _esclavo = self.arrancar(columnas=ajustes.COLUMNAS_MINIMAS)
         self.listo(maestro)
         os.write(maestro, b"\x04")
         self.assertEqual(esperar(proceso), 0)
@@ -874,7 +874,7 @@ class PruebasConPty(unittest.TestCase):
         if not sys.stdin.isatty():
             self.skipTest("las pruebas no se están ejecutando en una terminal")
         antes = termios.tcgetattr(sys.stdin.fileno())
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         self.listo(maestro)
         os.write(maestro, b"\x03")
         esperar(proceso)

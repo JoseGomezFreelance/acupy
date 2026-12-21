@@ -280,7 +280,7 @@ class PruebasDelPrograma(unittest.TestCase):
 
     def test_dentro_del_ejercicio_la_q_es_una_tecla_mas_y_no_sale(self):
         self.banco(UNO)
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         self.ver(maestro, "y = [3, 4]")
         os.write(maestro, b"q")
         pantalla = sin_escapes(self.ver(maestro, "1 fallo"))
@@ -293,7 +293,7 @@ class PruebasDelPrograma(unittest.TestCase):
 
     def test_ctrl_n_salta_al_siguiente_ejercicio_sin_pantalla_de_resultado(self):
         self.banco(UNO, OTRO)
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         primero = sin_escapes(self.ver(maestro, "ejercicio 1"))
         os.write(maestro, b"\x0e")
         segundo = sin_escapes(self.ver(maestro, "ejercicio 2"))
@@ -305,7 +305,7 @@ class PruebasDelPrograma(unittest.TestCase):
     def test_intro_tras_terminar_pasa_al_siguiente_ejercicio(self):
         """Con un solo ejercicio en el banco el siguiente es el mismo (se repite sin error): ejercicio 2."""
         self.banco(UNO)
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         self.ver(maestro, "ejercicio 1")
         self.teclear(maestro, UNO)
         self.ver(maestro, "q: salir")
@@ -318,7 +318,7 @@ class PruebasDelPrograma(unittest.TestCase):
 
     def test_al_terminar_otras_teclas_no_hacen_nada(self):
         self.banco(UNO)
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         self.ver(maestro, "y = [3, 4]")
         self.teclear(maestro, UNO)
         self.ver(maestro, "q: salir")
@@ -330,7 +330,7 @@ class PruebasDelPrograma(unittest.TestCase):
 
     def test_un_cambio_de_tamano_repinta_la_pantalla_con_la_tecla_siguiente(self):
         self.banco(UNO)
-        proceso, maestro, esclavo = self.arrancar()
+        _proceso, maestro, _esclavo = self.arrancar()
         self.ver(maestro, "y = [3, 4]")
         poner_tamano(maestro, FILAS_DE_LA_VENTANA, COLUMNAS_DE_LA_VENTANA + 10)
         time.sleep(0.2)
@@ -345,7 +345,7 @@ class PruebasDelPrograma(unittest.TestCase):
 
     def test_con_avisos_se_enseñan_y_se_espera_intro_antes_de_empezar(self):
         self.banco(UNO, "esto no tiene simbolos")
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         pantalla = sin_escapes(self.ver(maestro, "Intro: empezar"))
         self.assertIn("AVISOS DE CARGA (1)", pantalla)
         self.assertIn("banco.txt · ejercicio 2:", pantalla)
@@ -377,7 +377,7 @@ class PruebasDelPrograma(unittest.TestCase):
 
     def test_sin_avisos_empieza_directamente(self):
         self.banco(UNO)
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         pantalla = sin_escapes(self.ver(maestro, "ACUPY · ejercicio 1"))
         self.assertNotIn("AVISOS", pantalla)
         os.write(maestro, b"\x04")
@@ -479,7 +479,7 @@ class PruebasDelPrograma(unittest.TestCase):
             "raiz": self.src,
             "parche": PARCHES["la lectura de un fichero de textos"],
         }
-        proceso, maestro, esclavo = self.arrancar(
+        proceso, maestro, _esclavo = self.arrancar(
             orden=[sys.executable, "-c", programa]
         )
         self.ver(maestro, "CARGANDO")
@@ -492,7 +492,7 @@ class PruebasDelPrograma(unittest.TestCase):
     def test_sin_textos_del_usuario_usa_los_de_serie_y_lo_dice_en_pantalla_con_la_carpeta_donde_poner_los_suyos(
         self,
     ):
-        proceso, maestro, esclavo = (
+        proceso, maestro, _esclavo = (
             self.arrancar()
         )  # la carpeta de datos no tiene textos/
         pantalla = sin_escapes(self.ver(maestro, "Intro: empezar"))
@@ -517,7 +517,7 @@ class PruebasDelPrograma(unittest.TestCase):
         self,
     ):
         self.banco("esto no tiene simbolos")
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         pantalla = sin_escapes(self.ver(maestro, "Intro: empezar"))
         self.assertIn("practicando con los ejemplos; tus textos van en", pantalla)
         self.assertIn("banco.txt · ejercicio 1:", pantalla)
@@ -532,7 +532,7 @@ class PruebasDelPrograma(unittest.TestCase):
         self,
     ):
         self.banco(UNO)
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         pantalla = sin_escapes(self.ver(maestro, "tema: banco"))
         self.assertNotIn("practicando con los ejemplos", pantalla)
         self.assertNotIn("AVISOS", pantalla)
@@ -642,7 +642,7 @@ class PruebasDelPrograma(unittest.TestCase):
         corchetes = "v = a[b[c[d[e[f[g[h[i[j[k[l[m[n[o[p[q[r]]"
         # --- primera vez: un solo ejercicio, y se falla a propósito en CADA «[» (17 aciertos y 17 fallos: más de 15 apariciones y un 50 % de fallos)
         self.banco(corchetes)
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         self.ver(maestro, "v = a[b[")
         self.teclear_con_un_fallo_antes_de(maestro, corchetes, "[")
         self.ver(maestro, "q: salir")
@@ -659,7 +659,7 @@ class PruebasDelPrograma(unittest.TestCase):
         # Se arranca varias veces: con un solo arranque, el azar acertaría la mitad de las veces sin que nada cargara la mano en nada.
         self.banco(corchetes, OTRO)
         for _ in range(VECES_QUE_SE_ARRANCA_PARA_QUE_EL_AZAR_NO_ENGANE):
-            proceso, maestro, esclavo = self.arrancar()
+            proceso, maestro, _esclavo = self.arrancar()
             pantalla = sin_escapes(self.ver(maestro, "tema: banco"))
             self.assertIn(
                 "v = a[b[c[d[",
@@ -703,7 +703,7 @@ class PruebasDelPrograma(unittest.TestCase):
         ).encode()
         with open(self.ruta_del_historial(), "wb") as fichero:
             fichero.write(contenido)
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         pantalla = sin_escapes(self.ver(maestro, "Intro: empezar"))
         self.assertIn(
             "historial.jsonl: se han saltado 2 líneas que no se entienden", pantalla
@@ -741,12 +741,12 @@ class PruebasDelPrograma(unittest.TestCase):
         self,
     ):
         self.banco(UNO)
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         self.ver(maestro, "y = [3, 4]")
         self.teclear(maestro, "x = {")
         self.ver(maestro, "5 de 21")
         os.write(maestro, b"\x04")
-        codigo, resumen = self.acabar_y_leer_el_resumen(maestro, proceso)
+        codigo, _resumen = self.acabar_y_leer_el_resumen(maestro, proceso)
         self.assertEqual(codigo, 0)
         self.assertEqual(len(self.lineas_del_historial()), 1)
         self.assertIs(self.lineas_del_historial()[0]["incompleto"], True)
@@ -755,7 +755,7 @@ class PruebasDelPrograma(unittest.TestCase):
         self,
     ):
         self.banco(UNO)
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         self.ver(maestro, "y = [3, 4]")
         os.write(
             maestro, ajustes.TECLA_PARA_SALTAR == "ctrl-n" and b"\x0e"
@@ -790,12 +790,12 @@ class PruebasDelPrograma(unittest.TestCase):
         self,
     ):
         self.banco(UNO)
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         self.ver(maestro, "y = [3, 4]")
         self.teclear(maestro, "x = {")
         self.ver(maestro, "5 de 21")
         os.kill(proceso.pid, signal.SIGTERM)
-        codigo, resumen = self.acabar_y_leer_el_resumen(maestro, proceso)
+        codigo, _resumen = self.acabar_y_leer_el_resumen(maestro, proceso)
         self.assertEqual(codigo, 143)
         self.assertIs(self.lineas_del_historial()[-1]["incompleto"], True)
 
@@ -803,7 +803,7 @@ class PruebasDelPrograma(unittest.TestCase):
         self,
     ):
         self.banco(UNO)
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         self.ver(maestro, "y = [3, 4]")
         self.teclear(maestro, "x = {")
         self.ver(maestro, "5 de 21")
@@ -816,7 +816,7 @@ class PruebasDelPrograma(unittest.TestCase):
 
     def test_salir_sin_teclear_nada_no_deja_ni_historial_ni_sal(self):
         self.banco(UNO)
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         self.ver(maestro, "y = [3, 4]")
         os.write(maestro, b"\x03")
         self.assertEqual(esperar(proceso), 130)
@@ -830,7 +830,7 @@ class PruebasDelPrograma(unittest.TestCase):
         ) as abierto:  # `data` es un fichero: ahí no se puede crear nada
             abierto.write("x")
         self.dejar_un_solo_ejemplo()
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         avisos = sin_escapes(self.ver(maestro, "Intro: empezar"))
         self.assertIn("no se puede escribir en", avisos)
         self.assertIn("se practica sin guardar", avisos)
@@ -845,7 +845,7 @@ class PruebasDelPrograma(unittest.TestCase):
             resultado,
         )
         os.write(maestro, b"q")
-        codigo, resumen = self.acabar_y_leer_el_resumen(maestro, proceso)
+        codigo, _resumen = self.acabar_y_leer_el_resumen(maestro, proceso)
         self.assertEqual(codigo, 0)
         self.assertTrue(os.path.isfile(self.datos), "no se ha creado nada")
         with open(self.datos, encoding="utf-8") as abierto:
@@ -858,7 +858,7 @@ class PruebasDelPrograma(unittest.TestCase):
         os.mkdir(
             self.ruta_del_historial()
         )  # un directorio con el nombre del historial: no se puede leer como fichero
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         avisos = sin_escapes(self.ver(maestro, "Intro: empezar"))
         self.assertIn("historial.jsonl", avisos)
         self.assertIn("se practica sin guardar", avisos)
@@ -881,7 +881,7 @@ class PruebasDelPrograma(unittest.TestCase):
         ruta_de_la_sal = os.path.join(self.datos, "sal")
         with open(ruta_de_la_sal, "w", encoding="utf-8") as fichero:
             fichero.write("esto no es una sal\n")
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         self.ver(maestro, "y = [3, 4]")
         self.teclear(maestro, UNO)
         resultado = sin_escapes(
@@ -900,7 +900,7 @@ class PruebasDelPrograma(unittest.TestCase):
     def test_las_lineas_nuevas_se_añaden_detras_de_las_que_ya_habia(self):
         self.banco(UNO)
         for vuelta in (1, 2):
-            proceso, maestro, esclavo = self.arrancar()
+            proceso, maestro, _esclavo = self.arrancar()
             self.ver(maestro, "y = [3, 4]")
             self.teclear(maestro, UNO)
             self.ver(maestro, "q: salir")
@@ -912,7 +912,7 @@ class PruebasDelPrograma(unittest.TestCase):
         self,
     ):
         self.banco(UNO)
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         self.ver(maestro, "y = [3, 4]")
         self.teclear(maestro, UNO)
         self.ver(maestro, "q: salir")
@@ -924,7 +924,7 @@ class PruebasDelPrograma(unittest.TestCase):
 
     def test_cada_sesion_enseña_solo_lo_suyo_en_el_resumen(self):
         self.banco(UNO)
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         self.ver(maestro, "y = [3, 4]")
         self.teclear(maestro, UNO)
         self.ver(maestro, "q: salir")
@@ -933,7 +933,7 @@ class PruebasDelPrograma(unittest.TestCase):
         self.teclear(maestro, UNO)
         self.ver(maestro, "q: salir")
         os.write(maestro, b"q")
-        codigo, resumen = self.acabar_y_leer_el_resumen(maestro, proceso)
+        _codigo, resumen = self.acabar_y_leer_el_resumen(maestro, proceso)
         self.assertIn("ejercicios terminados   2", resumen)
         self.assertEqual(len(self.lineas_del_historial()), 2)
 
@@ -982,7 +982,7 @@ class PruebasDelPrograma(unittest.TestCase):
     def test_con_mas_de_diez_avisos_se_ven_diez_y_cuantos_mas_hay(self):
         self.banco(*[f"sin simbolos {n}" for n in range(12)])
         self.quitar_los_ejemplos()
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         texto = sin_escapes(self.ver(maestro, "y 2 más"))
         self.assertEqual(esperar(proceso), 1)
         esperados = self.avisos_que_da_la_carga()
@@ -1000,14 +1000,14 @@ class PruebasDelPrograma(unittest.TestCase):
         with open(os.path.join(self.datos, "textos", "latin1.txt"), "wb") as fichero:
             fichero.write("x = 'caf\xe9'".encode("latin-1"))
         self.quitar_los_ejemplos()
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         texto = sin_escapes(self.ver(maestro, "latin1.txt: no es UTF-8."))
         self.assertEqual(esperar(proceso), 1)
         self.assertIn("latin1.txt: no es UTF-8.", texto)
 
     def test_sin_avisos_que_dar_solo_sale_el_mensaje(self):
         self.quitar_los_ejemplos()
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         texto = sin_escapes(self.ver(maestro, "---"))
         self.assertEqual(esperar(proceso), 1)
         self.assertNotIn("  ! ", texto)
@@ -1016,7 +1016,7 @@ class PruebasDelPrograma(unittest.TestCase):
         self,
     ):
         self.quitar_los_ejemplos()  # y la copia no tiene `data/`
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         self.ver(maestro, "---")
         self.assertEqual(esperar(proceso), 1)
         self.assertFalse(os.path.exists(self.datos))
@@ -1052,7 +1052,7 @@ class PruebasDelPrograma(unittest.TestCase):
         self,
     ):
         self.banco(UNO)
-        proceso, maestro, esclavo = self.arrancar(entorno={"NO_COLOR": "1"})
+        proceso, maestro, _esclavo = self.arrancar(entorno={"NO_COLOR": "1"})
         self.ver(maestro, "y = [3, 4]")
         os.write(maestro, b"z")
         crudo = self.ver(maestro, "^")
@@ -1063,7 +1063,7 @@ class PruebasDelPrograma(unittest.TestCase):
 
     def test_con_color_el_titulo_sale_en_amarillo(self):
         self.banco(UNO)
-        proceso, maestro, esclavo = self.arrancar()
+        proceso, maestro, _esclavo = self.arrancar()
         crudo = self.ver(maestro, "ACUPY")
         self.assertIn("\x1b[33m", crudo)
         os.write(maestro, b"\x04")
