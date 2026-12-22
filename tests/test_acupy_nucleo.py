@@ -12,8 +12,10 @@ from acupy_nucleo import (
     Evento,
     FicheroIlegible,
     LineaRota,
+    PythonAntiguo,
     SinEjercicios,
     SinTerminal,
+    comprobar_python,
 )
 
 RUTA = os.path.join(
@@ -22,6 +24,7 @@ RUTA = os.path.join(
     "acupy_nucleo.py",
 )
 LOS_ERRORES = (
+    PythonAntiguo,
     SinTerminal,
     AjustesIncoherentes,
     SinEjercicios,
@@ -39,8 +42,24 @@ def codigo_del_nucleo():
     return re.sub(r"#[^\n]*", "", texto)
 
 
+class PruebasDeLaVersionDePython(unittest.TestCase):
+    def test_con_la_minima_o_una_posterior_no_hace_nada(self):
+        for version in ((3, 12, 0), (3, 12, 13), (3, 13, 0), (4, 0, 0)):
+            with self.subTest(version):
+                self.assertIsNone(comprobar_python(version))
+
+    def test_con_una_anterior_dice_cual_hace_falta_y_cual_es_esta(self):
+        for version, escrita in (((3, 11, 9), "3.11.9"), ((3, 9, 6), "3.9.6")):
+            with self.subTest(version), self.assertRaises(PythonAntiguo) as contexto:
+                comprobar_python(version)
+            self.assertEqual(
+                str(contexto.exception),
+                f"Acupy necesita Python 3.12 o posterior; este es el {escrita}.",
+            )
+
+
 class PruebasDeLosErrores(unittest.TestCase):
-    def test_los_seis_errores_cuelgan_de_ErrorDeAcupy(self):
+    def test_los_siete_errores_cuelgan_de_ErrorDeAcupy(self):
         for error in LOS_ERRORES:
             with self.subTest(error.__name__):
                 self.assertTrue(issubclass(error, ErrorDeAcupy))

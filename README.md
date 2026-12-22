@@ -75,7 +75,7 @@ abren una) se saltan si no la hay.
 
 - La pista de la tecla muerta y el subrayado de las teclas muertas en el ejercicio, todavía sin hacer.
 - El progreso solo se ve en el resumen de la sesión; no se compara con sesiones anteriores.
-- Con menos de 80 columnas, el programa no arranca: sale con el código 2.
+- Con menos de 80 columnas o con un Python anterior al 3.12, el programa no arranca: sale con el código 2.
 - Ctrl-Z y `fg` funcionan, pero solo se probaron a mano.
 - Dos copias del programa a la vez sobre el mismo historial: sin comprobar.
 - Cerrar la ventana a la fuerza puede salir con el código 120 en vez del 129, según el sistema; no

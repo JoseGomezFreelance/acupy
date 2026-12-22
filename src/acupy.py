@@ -34,6 +34,7 @@ from acupy_ficheros import (
 from acupy_nucleo import (
     AjustesIncoherentes,
     FicheroIlegible,
+    PythonAntiguo,
     Sesion,
     SinEjercicios,
     SinTerminal,
@@ -41,6 +42,7 @@ from acupy_nucleo import (
     calcular_resultado,
     como_acabo,
     comprobar_ajustes,
+    comprobar_python,
     decidir_debiles,
     elegir_ejercicio,
     hay_algo_tecleado,
@@ -222,6 +224,7 @@ def main(argumentos):
     imprimir = True  # ¿hay dónde enseñar el resumen? No si se cerró la ventana
     devuelta = False  # ¿se pudo devolver la terminal?
     try:
+        comprobar_python(sys.version_info)
         terminal.comprobar_terminal(ajustes.COLUMNAS_MINIMAS)
         comprobar_ajustes(ajustes)
         carpeta = carpeta_de_datos(CARPETA_DE_SERIE)
@@ -235,6 +238,9 @@ def main(argumentos):
             MENSAJE_DE_INTERRUPCION, file=sys.stderr
         )  # Ctrl-C antes de tocar la terminal: una línea y el 130 de verdad
         return POR_CTRL_C
+    except PythonAntiguo as error:
+        print(error, file=sys.stderr)
+        return NO_ARRANCA
     except SinTerminal as error:
         print(error, file=sys.stderr)
         return NO_ARRANCA

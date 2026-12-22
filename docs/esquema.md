@@ -76,7 +76,7 @@ R10 pasa cada tecla al camino de una pulsación (vista 3). Lo interrumpido sale 
 | Caja | Hace | Entra | Sale | Falla |
 |---|---|---|---|---|
 | R1 | pone Acupy en marcha | la orden `python3 src/acupy.py`, escrita en una terminal | la orden recibida | — |
-| R2 | mira que haya terminal real, soporte de `termios` y 80 columnas | la orden recibida | el entorno vale | sale por E1 |
+| R2 | mira que el Python sea el 3.12 o posterior y que haya terminal real, soporte de `termios` y 80 columnas | la orden recibida | el entorno vale | sale por E1 |
 | R3 | mira que cada ajuste exista, sea del tipo que toca y no se contradiga con otro | el entorno vale | el estado con los ajustes | sale por E2 |
 | R4 | lee los textos de quien practica; si ahí no hay ninguno válido, los de serie; avisa de lo que no vale y de lo repetido | el estado con los ajustes | el estado con los ejercicios válidos y los avisos | sale por E3 si no queda ninguno, ni de serie; un fichero ilegible solo da aviso (E4) |
 | R5 | lee las líneas guardadas y salta las rotas | el estado con los ejercicios válidos | el estado con las líneas del historial | un historial roto o sin permiso solo da aviso (E5) |
@@ -291,7 +291,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    R2["R2"]:::proceso -.-> E1["E1 · Sin terminal real<br/>código 2"]:::fallo
+    R2["R2"]:::proceso -.-> E1["E1 · Python antiguo o sin terminal real<br/>código 2"]:::fallo
     R3["R3"]:::proceso -.-> E2["E2 · Ajustes que no valen<br/>código 2"]:::fallo
     R4["R4"]:::proceso -.-> E3["E3 · Ningún ejercicio válido<br/>código 1"]:::fallo
     R4 -.-> E4["E4 · Fichero de textos que no se entiende<br/>sigue con los demás"]:::fallo
@@ -318,7 +318,7 @@ flowchart LR
 | Y8 | termina sin imprimir nada | «se cerró» | el código 129 | no hay terminal que devolver |
 | Y9 | nada: el sistema mata el programa | la orden `kill -9` | ningún aviso | nada se guarda; la terminal queda en modo crudo y se arregla escribiendo `reset` (límite declarado) |
 | Y10 | devuelve la terminal antes de dormirse | la tecla Ctrl-Z | la terminal normal mientras duerme | `fg` reanuda: vuelve al modo crudo y sigue el ejercicio; nada se guarda |
-| E1 | avisa en una línea de qué hacer | la orden recibida, sin terminal real, sin `termios` o con menos de 80 columnas; viene de R2 | el aviso impreso | termina con el código 2; no toca ni el historial ni la terminal |
+| E1 | avisa en una línea de qué hacer | la orden recibida, con un Python anterior al 3.12, sin terminal real, sin `termios` o con menos de 80 columnas; viene de R2 | el aviso impreso | termina con el código 2; no toca ni el historial ni la terminal |
 | E2 | avisa de qué ajuste falla y qué se esperaba | un ajuste que falta, del tipo equivocado o incoherente: un «dejar de serlo» no menor que el «ser», un tope de 60 s o más, una ventana de 0; viene de R3 | el aviso impreso | termina con el código 2; la terminal sin tocar |
 | E3 | explica dónde van los textos y cómo prepararlos, y debajo enseña por qué no valía cada ejercicio (hasta 10 y «y N más») | cero ejercicios válidos en la carpeta de textos y tampoco en los de serie; viene de R4 | la explicación impresa y los avisos | termina con el código 1; la terminal sin tocar |
 | E4 | avisa de fichero, ejercicio y motivo; salta lo que no vale; un repetido avisa «ya está en `<fichero>`» | un fichero vacío, ilegible, con ejercicios que no cumplen o repetidos; viene de R4 | los avisos (hasta 10, en la pantalla de R6b) y los ejercicios que sí valían | el programa sigue con los demás; la terminal sin tocar |

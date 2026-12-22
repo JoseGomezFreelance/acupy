@@ -17,6 +17,7 @@ DECIMALES_DE_LA_VELOCIDAD = 1  # la velocidad y el tiempo activo se guardan con 
 DECIMALES_DE_LA_PRECISION = 3  # la precisión, con tres
 MILISEGUNDOS_POR_SEGUNDO = 1000  # los ajustes de tiempo están en segundos y los instantes en milisegundos
 CIEN_POR_CIEN = 100  # los porcentajes de los ajustes van de 0 a 100
+PYTHON_MINIMO = (3, 12)  # la versión con la que se prueba Acupy; con una anterior no se arranca
 SIMBOLOS = set("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")  # los 32 caracteres ASCII de puntuación
 # fmt: on
 
@@ -26,6 +27,10 @@ SIMBOLOS = set("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")  # los 32 caracteres ASCII 
 
 class ErrorDeAcupy(Exception):
     """La base de todos los errores propios: quien captura esta captura todos."""
+
+
+class PythonAntiguo(ErrorDeAcupy):
+    """El Python que ejecuta el programa es anterior al mínimo. Lo lanza comprobar_python; lo captura main (código 2)."""
 
 
 class SinTerminal(ErrorDeAcupy):
@@ -168,6 +173,16 @@ def comprobar_los_tipos_de_los_ajustes(modulo):
             raise AjustesIncoherentes(
                 f"ajustes.py: {nombre} ({valor!r}) tiene que ser {descripcion}."
             )
+
+
+def comprobar_python(version):
+    """No hace nada si `version` (como `sys.version_info`) llega a la mínima; si no, lanza PythonAntiguo."""
+    if version[:2] < PYTHON_MINIMO:
+        minima = ".".join(str(numero) for numero in PYTHON_MINIMO)
+        esta = ".".join(str(numero) for numero in version[:3])
+        raise PythonAntiguo(
+            f"Acupy necesita Python {minima} o posterior; este es el {esta}."
+        )
 
 
 def comprobar_ajustes(modulo):

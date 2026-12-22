@@ -6,7 +6,9 @@ así su `data/` es de la copia. Ninguna toca la terminal de quien las ejecuta, n
 aunque falle."""
 
 import ast
+import contextlib
 import fcntl
+import io
 import json
 import os
 import pty
@@ -20,7 +22,9 @@ import tempfile
 import termios
 import time
 import unittest
+from unittest import mock
 
+import acupy
 import acupy_terminal
 import ajustes
 from acupy_nucleo import huella_de
@@ -101,6 +105,26 @@ def salida_de(proceso, maestro, plazo=0.3):
 
 def objetivo_de(texto):
     return "\n".join(linea.lstrip(" ") for linea in texto.split("\n"))
+
+
+class PruebasDelArranque(unittest.TestCase):
+    def test_con_un_python_antiguo_sale_con_2_y_una_linea_antes_de_mirar_la_terminal(
+        self,
+    ):
+        errores = io.StringIO()
+        with (
+            mock.patch.object(sys, "version_info", (3, 11, 9)),
+            mock.patch("acupy_terminal.comprobar_terminal") as mirar_la_terminal,
+            contextlib.redirect_stderr(errores),
+        ):
+            mirar_la_terminal.side_effect = acupy.SinTerminal("no se llega aquí")
+            codigo = acupy.main([])
+        self.assertEqual(codigo, 2)
+        self.assertEqual(
+            errores.getvalue(),
+            "Acupy necesita Python 3.12 o posterior; este es el 3.11.9.\n",
+        )
+        mirar_la_terminal.assert_not_called()
 
 
 @SOLO_EN_UNIX
