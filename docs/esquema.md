@@ -1,24 +1,16 @@
 # Acupy · esquema
 
-Cuatro vistas del programa:
+**Palabras:**
 
-1. el recorrido de una sesión;
-2. lo que entra y lo que sale: textos, historial y ajustes;
-3. el camino de una pulsación;
-4. las salidas fuera de lo normal.
+- **La tecleada:** todo lo que se pulsa en un ejercicio.
+- **Un símbolo:** un carácter de puntuación, como `{`, `]` o `^`.
+- **Los débiles:** los símbolos en que más se falla o más se tarda.
 
-**Colores:** azul, disparador · morado, proceso · amarillo (rombo), decisión · turquesa,
-resultado · naranja, salida por fallo · verde, final · rojo con borde grueso, punto sin vuelta
-atrás · gris (cilindro), fichero · elipse, actor que no controlamos.
-
-**Palabras:** «el estado» es lo que el programa lleva de caja en caja (ajustes, ejercicios,
-historial, atributos de la terminal) · un ejercicio son unas líneas de Python que se teclean ·
-un símbolo es un carácter de puntuación como `{ } [ ] -> ^` · una tecla muerta es la que no da
-su signo hasta la pulsación siguiente.
+**Colores:** azul, disparador; morado, proceso; amarillo en rombo, decisión; turquesa, resultado; naranja,
+salida por fallo; verde, final; rojo de borde grueso, punto sin vuelta atrás. Un cilindro gris es un fichero;
+una elipse, un actor que no controlamos.
 
 ## Vista 1 · El recorrido de una sesión
-
-De que se arranca a que se sale.
 
 ```mermaid
 flowchart TD
@@ -71,31 +63,20 @@ flowchart TD
     classDef final fill:#b2f2bb,stroke:#22c55e,color:#1e1e1e
 ```
 
-R10 pasa cada tecla al camino de una pulsación (vista 3). Lo interrumpido sale por la vista 4.
+Las teclas que recibe R10 siguen la vista 3. Lo que se interrumpe o falla sale por la vista 4.
 
-| Caja | Hace | Entra | Sale | Falla |
-|---|---|---|---|---|
-| R1 | pone Acupy en marcha | la orden `python3 src/acupy.py`, escrita en una terminal | la orden recibida | — |
-| R2 | mira que el Python sea el 3.12 o posterior y que haya terminal real, soporte de `termios` y 80 columnas | la orden recibida | el entorno vale | sale por E1 |
-| R3 | mira que cada ajuste exista, sea del tipo que toca y no se contradiga con otro | el entorno vale | el estado con los ajustes | sale por E2 |
-| R4 | lee los textos de quien practica; si ahí no hay ninguno válido, los de serie; avisa de lo que no vale y de lo repetido | el estado con los ajustes | el estado con los ejercicios válidos y los avisos | sale por E3 si no queda ninguno, ni de serie; un fichero ilegible solo da aviso (E4) |
-| R5 | lee las líneas guardadas y salta las rotas | el estado con los ejercicios válidos | el estado con las líneas del historial | un historial roto o sin permiso solo da aviso (E5) |
-| R6 | antes guarda los atributos de la terminal; aquí instala las señales y pasa a leer las teclas una a una; desde aquí hasta el final, un solo `try` | el estado con las líneas del historial | el estado con los atributos guardados | un Ctrl-C aquí sale por E6 |
-| R6b | si la carga dejó avisos, los enseña (hasta 10) y espera Intro; sin avisos, sigue | el estado con los atributos guardados y los avisos de R4 | el estado, con los avisos ya vistos | — |
-| R7 | aplica la ventana, los umbrales y las teclas muertas a las líneas del historial | el estado con los avisos ya vistos, de R6b; o «otro ejercicio» y el estado con una línea más, de R15 | el estado con los símbolos débiles | — |
-| R8 | dos de cada tres, el más cargado de débiles; uno de repaso; sin repetir los últimos, hasta donde lo permitan los textos distintos | el estado con los símbolos débiles, de R7; o «saltado» y el estado, de R11 | el ejercicio elegido y el estado | — |
-| R9 | lo pinta entero: lo acertado en verde, el que toca en inverso, los fallos marcados (con un símbolo debajo si no hay color) | el ejercicio elegido y el estado | el ejercicio en pantalla, con el cursor en el primer carácter | — |
-| R10 | pasa cada tecla al camino de una pulsación (vista 3) hasta que el ejercicio acaba, se salta o se interrumpe; la tecla Ctrl-D la trata aquí, antes del camino | el ejercicio en pantalla y las teclas de quien practica | la orden de recibir una tecla, para B1; la tecleada, para R11 | — |
-| R11 | separa el ejercicio terminado, el saltado y el interrumpido, y de cada uno si tiene algo tecleado | la tecleada | la tecleada terminada, saltada o interrumpida (con algo tecleado o sin teclear) | — |
-| R12 | dice la velocidad, la precisión, los símbolos en que se falló y las teclas; si al guardar se descubre que no se puede, se repinta con «no se guarda» | la tecleada terminada | la tecleada terminada y su resultado en pantalla | — |
-| R13 | pone la huella con sal, los intervalos por símbolo y el dato del salto si lo hay | la tecleada terminada y su resultado, de R12; o la tecleada saltada, de R11; y la sal | la línea del historial | — |
-| R14 | añade la línea al final del historial y la fuerza a disco. **Punto sin vuelta atrás:** lo escrito ya no se borra | la línea del historial | «guardada», o el motivo de que no | sin permiso: aviso, sigue sin guardar (E5) |
-| R15 | tras un ejercicio terminado espera Intro (siguiente) o `q` (salir); otra tecla se ignora; tras uno saltado pasa directo al siguiente | «guardada», o el motivo de que no | «otro ejercicio» y el estado, o «salir» y el estado | — |
-| R17 | el `finally`: ignora las señales y restaura los atributos guardados; es lo primero que ocurre al salir, por cualquier camino | «salir» y el estado con los atributos guardados | la terminal como estaba y el estado con el historial | — |
-| R16 | con la terminal ya devuelta, cuenta los ejercicios terminados, los saltados y los símbolos débiles de ese momento | la terminal como estaba y el estado con el historial | el resumen en pantalla | — |
-| R18 | deja el historial con una línea más por ejercicio | el resumen en pantalla y el estado con el historial | los símbolos débiles de la próxima sesión, listos para recalcular | — |
+| Caja | Lo que el dibujo no dice |
+|---|---|
+| R4 | Si no vale ninguno de los textos de quien practica, usa los de serie. Nunca los mezcla. |
+| R6 | Antes guarda los atributos de la terminal, para poder devolverla como estaba. |
+| R6b | Enseña hasta 10 avisos y espera un Intro. Si no hay ninguno, sigue. |
+| R7 | Los umbrales están en `src/ajustes.py`. |
+| R8 | De cada tres ejercicios, dos son de los más cargados de débiles y uno es de repaso. No repite los últimos mientras haya otros. |
+| R14 | Añade la línea al final y la fuerza a disco: lo escrito ya no se borra. |
+| R15 | Solo pregunta tras un ejercicio terminado: Intro sigue y `q` sale. Tras uno saltado, pasa al siguiente. |
+| R17 | Es lo primero que ocurre al salir, por cualquier camino, y mientras tanto ignora las señales. |
 
-## Vista 2 · Lo que entra y lo que sale: textos, historial y ajustes
+## Vista 2 · Lo que entra y lo que sale
 
 ```mermaid
 flowchart LR
@@ -130,40 +111,21 @@ flowchart LR
     classDef sinvuelta fill:#ffc9c9,stroke:#c92a2a,stroke-width:4px,color:#1e1e1e
 ```
 
-**Los ficheros**
+- **Los ajustes** se editan a mano: el programa nunca los escribe.
+- **La huella** es un resumen del ejercicio calculado con la sal, que vive en otro fichero: sin ella no se puede
+  comprobar de qué ejercicio es.
+- **Nunca se guarda** el texto tecleado ni el orden de las teclas. De las letras, los dígitos y los espacios no
+  queda ningún intervalo.
 
-- **Textos:** ficheros `.txt` en UTF-8, en `data/textos/`. Cada fichero
-  lleva varios ejercicios, separados por una línea `---`, de 1 a 6 líneas de Python cada uno.
-- **Textos de serie:** los ejemplos que trae el programa, en `textos/`, en la raíz. Solo se
-  leen si los de quien practica no valen.
-- **Ajustes:** `ajustes.py`, solo constantes con nombre: umbrales, ventanas, `TECLAS_MUERTAS`,
-  `TECLA_PARA_SALTAR`. Los comprueba P2 al arrancar y P6 los usa al decidir los débiles. El
-  programa no los escribe nunca: se editan a mano.
-- **Historial:** `historial.jsonl`, una línea JSON por ejercicio. Solo se añade. Vive en
-  `data/`, la carpeta de datos, dentro de la del programa e ignorada por git.
-- **Sal:** un valor al azar para la huella del ejercicio, en `data/sal`, aparte del historial.
+**Cada línea del historial** lleva la versión del formato, la fecha y la hora en UTC, la huella y el largo del
+ejercicio. Además:
 
-| Caja | Hace | Entra | Sale |
-|---|---|---|---|
-| P1 | convierte los ficheros en ejercicios validados; usa los de serie si los suyos no valen; avisa de lo rechazado y de lo repetido | el texto de los ficheros | los ejercicios válidos y los avisos |
-| P2 | comprueba que cada constante de `ajustes.py` exista, sea del tipo que toca y no se contradiga | las constantes de `ajustes.py` | los ajustes comprobados |
-| P3 | lee las líneas y salta las rotas | las líneas JSON | las líneas leídas y cuántas se saltaron |
-| P4 | pone la huella con sal, los intervalos por símbolo ordenados y el dato del salto | la tecleada, de R13; la sal | la línea del historial |
-| P5 | añade la línea al final y la fuerza a disco. **Punto sin vuelta atrás:** lo escrito ya no se borra | la línea del historial | «guardada», o el motivo de que no |
-| P6 | aplica ventana, umbrales y teclas muertas; al leer reaplica el recorte, los intervalos imposibles y el fallo del salto | los ajustes, de P2; las líneas leídas, de P3 | la lista de símbolos débiles, para R8 |
-
-**Qué lleva una línea:** versión · fecha y hora (UTC) · huella del ejercicio con sal ·
-¿incompleto? · por símbolo: aciertos, fallos, intervalos de menor a mayor, con un tope de 60 s ·
-si se saltó: clase del carácter, símbolo, espera sin recortar, ¿fallo previo? · si está completo:
-palabras por minuto, precisión y tiempo activo ya calculados.
-
-**Nunca se guarda:** el texto tecleado · el orden de las teclas · las letras, los dígitos y los
-espacios (solo los símbolos llevan intervalos) · la sal junto al historial. Así, compartir el
-fichero no entrega lo que se tecleó.
+- de cada símbolo, los aciertos, los fallos y los intervalos, de menor a mayor y con un tope de 60 segundos;
+- si el ejercicio se terminó, la velocidad, la precisión y el tiempo activo; si no, que está incompleto;
+- si se saltó, qué tocaba, cuánto se esperó, con el mismo tope, y si ya tenía un fallo. De una letra o un dígito
+  solo se guarda que lo era.
 
 ## Vista 3 · El camino de una pulsación
-
-Desde que llega una tecla hasta que es acierto, fallo o se ignora.
 
 ```mermaid
 flowchart TD
@@ -220,44 +182,26 @@ flowchart TD
     classDef resultado fill:#c3fae8,stroke:#06b6d4,color:#1e1e1e
 ```
 
-| Caja | Hace | Entra | Sale |
-|---|---|---|---|
-| B1 | recibe de la terminal los bytes de una pulsación | la orden de recibir teclas, de R10; la pulsación de quien practica | los bytes de una tecla |
-| B2 | arma el carácter (UTF-8, flechas, Esc) y anota el instante; el byte de Ctrl-C o la entrada cerrada salen como la señal (130, 129) | los bytes de una tecla | el evento: la tecla y su instante |
-| B3 | separa la orden de saltar de las demás teclas | el evento | «Ctrl-N» u «otra tecla», con el evento |
-| B4 | mira si en este ejercicio se ha pulsado alguna tecla | «Ctrl-N» y el evento | «sí» o «no» |
-| B5 | separa letras, símbolos e Intro de las demás teclas | «otra tecla» y el evento | «carácter» u «otra cosa» |
-| B6 | apunta la clase del carácter bajo el cursor, la espera sin recortar y si ya tenía fallo | «sí», el cursor y el instante del último acierto | el dato del salto (el fallo se decide al leer) |
-| B7 | compara el carácter con el que toca bajo el cursor | «carácter» y el evento | «acierto» o «fallo» |
-| B8 | separa los símbolos de las letras, los dígitos, los espacios y el Intro | «acierto» | «símbolo» o «no es símbolo» |
-| B9 | compara lo que tardó con el tope de 60 s | «símbolo», el instante de esta pulsación y el de la anterior | «pasa del tope» o «no pasa» |
-| B10a | apunta 60 s: no guarda cuánto duró la pausa | «pasa del tope» | el tope anotado |
-| B10b | apunta el intervalo tal cual, sin recortar | «no pasa» | el intervalo anotado |
-| B11 | suma el acierto, avanza el cursor y salta la sangría sola | el intervalo anotado, de B10b; el tope anotado, de B10a; o «no es símbolo», de B8 | el cursor avanzado |
-| B12 | mira si la posición ya tiene su fallo | «fallo» | «ya lo tenía» o «no lo tenía» |
-| B13 | mira si el ejercicio ha acabado | el cursor avanzado | «último» o «quedan» |
-| B14 | suma un fallo al símbolo esperado y pinta la posición en rojo; el cursor no avanza | «no lo tenía» | la posición marcada |
+| Caja | Lo que el dibujo no dice |
+|---|---|
+| B2 | Anota el instante de la pulsación. Ctrl-C y la entrada cerrada salen por la vista 4. |
+| B5 | Lo es cualquier carácter imprimible, y también el Intro. |
+| B10a | Apunta 60 segundos, y no cuánto duró la pausa. |
+| B11 | Suma el acierto, avanza el cursor y salta sola la sangría. |
+| B14 | Solo suma si se esperaba un símbolo. El cursor no avanza. |
 
-Los siete resultados (turquesa) no cambian nada más que lo que dice su nombre.
+**Las teclas muertas** (`` ^ ` ~ ´ ¨ `` en muchos teclados) no mandan nada solas: su signo llega con la
+pulsación siguiente, justo antes que ella. El espacio que lo completa no se entrega, así que hay que pulsar otro
+si el ejercicio lo pide.
 
-**Tecla muerta** (`` ^ ` ~ ´ ¨ ``; afecta a B2, B7, B9 y B11). Sola no manda nada: el signo
-llega con la pulsación siguiente (Intro, Retroceso, otra tecla, Ctrl-N), antes que ella, a 0 o
-1 ms. El espacio que la completa no se entrega: hay que pulsar otro si el ejercicio pide un
-espacio.
+**Un salto con Ctrl-N** guarda los datos, no el veredicto. Al leer el historial cuenta como fallo si se cumplen
+tres condiciones: tocaba un símbolo, la espera pasó de `ESPERA_PARA_DAR_POR_PERDIDO` y la posición no tenía ya un
+fallo.
 
-**Ctrl-N** (afecta a B3, B4 y B6). Si hay un signo muerto pendiente, llega antes que el
-Ctrl-N y se procesa antes. B6 guarda el dato, no el veredicto: el fallo se decide al **leer** el
-historial, con tres condiciones a la vez: es un símbolo, la espera pasa de
-`ESPERA_PARA_DAR_POR_PERDIDO` y la posición no tenía ya un fallo.
-
-**Pausa larga** (afecta a B9, B10a y B10b). Al guardar, el intervalo tiene un tope de 60 s.
-Al leer el historial, `RECORTE_DE_PAUSA` (3 s) lo recorta para medir los tiempos por símbolo, e
-`INTERVALO_IMPOSIBLE` (5 ms) descarta todo intervalo tan corto, que llegó a la vez que un signo
-muerto.
+**Los intervalos** se corrigen al leer el historial: `RECORTE_DE_PAUSA` los recorta para medir los tiempos, e
+`INTERVALO_IMPOSIBLE` descarta los tan cortos que solo pueden venir de una tecla muerta.
 
 ## Vista 4 · Las salidas fuera de lo normal
-
-Por dónde sale cada una y cómo queda la terminal.
 
 ```mermaid
 flowchart LR
@@ -306,21 +250,16 @@ flowchart LR
     classDef fallo fill:#ffe8cc,stroke:#f76707,color:#1e1e1e
 ```
 
-| Caja | Hace | Entra | Sale | Destino |
-|---|---|---|---|---|
-| Y1 | convierte la señal o la tecla en una salida ordenada | la señal (Ctrl-C, `kill`, ventana cerrada) o la tecla Ctrl-D, que no es una señal | la orden de salir con su código | — |
-| Y2 | mira si el ejercicio en curso tiene alguna tecla pulsada | la orden de salir con su código | «sí» o «no» | — |
-| Y3 | añade la línea incompleta, sin fallo de «no salía». **Punto sin vuelta atrás:** lo escrito ya no se borra | «sí» y lo tecleado | la línea guardada | — |
-| Y4 | restaura los atributos guardados, ignorando las señales mientras limpia (es R17) | «no», de Y2; o la línea guardada, de Y3; y los atributos guardados | «devuelta», o «no hay terminal que devolver» | — |
-| Y5 | mira si se pudo devolver la terminal | «devuelta», o «no hay terminal que devolver» | «sigue» o «se cerró» | — |
-| Y6 | cuenta los ejercicios terminados y los saltados | «sigue» | el resumen en pantalla | — |
-| Y7 | termina el programa | el resumen en pantalla | el código: 130 por Ctrl-C, 143 por `kill` | la terminal queda exactamente como estaba |
-| Y8 | termina sin imprimir nada | «se cerró» | el código 129 | no hay terminal que devolver |
-| Y9 | nada: el sistema mata el programa | la orden `kill -9` | ningún aviso | nada se guarda; la terminal queda en modo crudo y se arregla escribiendo `reset` (límite declarado) |
-| Y10 | devuelve la terminal antes de dormirse | la tecla Ctrl-Z | la terminal normal mientras duerme | `fg` reanuda: vuelve al modo crudo y sigue el ejercicio; nada se guarda |
-| E1 | avisa en una línea de qué hacer | la orden recibida, con un Python anterior al 3.12, sin terminal real, sin `termios` o con menos de 80 columnas; viene de R2 | el aviso impreso | termina con el código 2; no toca ni el historial ni la terminal |
-| E2 | avisa de qué ajuste falla y qué se esperaba | un ajuste que falta, del tipo equivocado o incoherente: un «dejar de serlo» no menor que el «ser», un tope de 60 s o más, una ventana de 0; viene de R3 | el aviso impreso | termina con el código 2; la terminal sin tocar |
-| E3 | explica dónde van los textos y cómo prepararlos, y debajo enseña por qué no valía cada ejercicio (hasta 10 y «y N más») | cero ejercicios válidos en la carpeta de textos y tampoco en los de serie; viene de R4 | la explicación impresa y los avisos | termina con el código 1; la terminal sin tocar |
-| E4 | avisa de fichero, ejercicio y motivo; salta lo que no vale; un repetido avisa «ya está en `<fichero>`» | un fichero vacío, ilegible, con ejercicios que no cumplen o repetidos; viene de R4 | los avisos (hasta 10, en la pantalla de R6b) y los ejercicios que sí valían | el programa sigue con los demás; la terminal sin tocar |
-| E5 | avisa; salta las líneas rotas; practica sin guardar si no hay permiso | líneas rotas, o una carpeta sin permiso de escritura; viene de R5 y R14 | el aviso impreso | el programa sigue; lo que no se pudo guardar se pierde |
-| E6 | imprime una línea, «Interrumpido antes de empezar.»; la terminal no se había tocado | Ctrl-C mientras se comprueba, se cargan los textos o se instalan las señales; viene de R2 a R6 | la línea impresa | termina con el código 130, sin traza |
+| Caja | Lo que el dibujo no dice |
+|---|---|
+| Y8 | Según el sistema, el código puede ser el 120. Lo guardado no cambia. |
+| Y9 | No se guarda nada, y la terminal se queda en modo crudo: se arregla escribiendo `reset`. |
+| Y10 | Devuelve la terminal antes de dormirse. Con `fg`, el ejercicio sigue donde estaba. |
+| E1 | También sale por aquí si la terminal tiene menos de 80 columnas o no admite `termios`. |
+| E2 | Dice qué ajuste falla y qué se esperaba de él. |
+| E3 | Tampoco valen los de serie. Explica cómo prepararlos y por qué no valía cada uno. |
+| E4 | Avisa del fichero, el ejercicio y el motivo, también si está repetido. |
+| E5 | Salta las líneas rotas. Sin permiso para escribir, deja practicar sin guardar. |
+| E6 | Escribe «Interrumpido antes de empezar.» |
+
+E1, E2, E3 y E6 salen sin haber tocado la terminal.

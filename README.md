@@ -1,12 +1,13 @@
 # Acupy
 
 Programa de terminal para practicar la mecanografía de **código Python**: entrena los símbolos
-(`{ } [ ] ( ) -> == != : ; _ \ | ~ @ …`) que la mecanografía de texto no enseña, para escribir
-código sin mirar al teclado.
+(`{ } [ ] ( ) -> == != : ; _ \ | ~ @ …`) que la mecanografía no enseña lo suficiente, para escribir código
+sin mirar al teclado.
 
-**Estado:** la versión 1 funciona. Lo que todavía no hace consta abajo, en «Límites conocidos».
+## Cómo se usa
 
-## Cómo empezar
+Necesita Python 3.12 o posterior y una terminal de macOS o Linux con 80 columnas o más; si algo de esto falta,
+lo dice y sale con el código 2.
 
 ```
 git clone https://github.com/JoseGomezFreelance/acupy.git
@@ -14,79 +15,45 @@ cd acupy
 python3 src/acupy.py
 ```
 
-Trae sus propios ejercicios de ejemplo. Para practicar con los tuyos, ponlos en `data/textos/`
-(ver «Dónde guarda las cosas»).
+Se teclea el ejercicio que sale en pantalla: cada tecla cuenta al pulsarla, y el fallo se ve en el acto. Al
+terminarlo se ven la velocidad, la precisión y los símbolos fallados. Los que más se fallan o más se tardan
+en pulsar pesan en la elección de los ejercicios siguientes.
 
-## Cómo se usa
+| Tecla | Qué hace |
+|---|---|
+| Intro | al terminar un ejercicio, pasa al siguiente |
+| q | al terminar un ejercicio, sale con el resumen de la sesión |
+| Ctrl-N | salta el ejercicio |
+| Ctrl-C o Ctrl-D | sale en cualquier momento y guarda lo tecleado como incompleto |
 
-Se teclea el ejercicio que sale en pantalla: cada tecla cuenta al pulsarla, sin Intro, y el fallo se
-ve en el acto. Al terminar se ven la velocidad, la precisión y los símbolos en que se falló;
-**Intro** pasa al siguiente ejercicio y **q** sale con el resumen de la sesión. **Ctrl-N** salta el
-ejercicio; **Ctrl-C** y **Ctrl-D** salen en cualquier momento (lo tecleado a medias se guarda como
-incompleto). La terminal vuelve siempre a como estaba.
+Trae ejercicios de ejemplo. Para practicar solo con los tuyos, pon ficheros `.txt` en `data/textos/`: cada uno es
+un tema, con ejercicios de 1 a 6 líneas de Python separados por una línea `---`. Los umbrales y las teclas se
+cambian en `src/ajustes.py`.
 
-Cada sesión pesa en la siguiente: los símbolos en que más se falla o más se tarda (los «débiles»)
-cargan la mano en la elección de los ejercicios.
+## Qué guarda
 
-## Qué necesita
+Solo escribe en `data/`, dentro de su carpeta, que git ignora, y no se conecta a la red:
 
-Python 3.12, **solo la biblioteca estándar**, sin conexión a la red. Una terminal de Unix (macOS o
-Linux) de 80 columnas o más. Sin terminal de verdad (entrada redirigida) sale con el código 2 y sin
-tocar nada.
+- `historial.jsonl`: de cada ejercicio, la fecha y la hora, la velocidad, la precisión y los aciertos, fallos e
+  intervalos de cada símbolo. **Nunca guarda lo que has tecleado**, ni el orden de las teclas.
+- `sal`: un valor al azar, para que el historial no delate qué ejercicios has hecho.
 
-## Dónde guarda las cosas
-
-En `data/`, **dentro de la carpeta del programa**: Acupy no escribe fuera de ella. La carpeta se
-crea la primera vez que se guarda algo, y git la ignora.
-
-- `textos/*.txt`: los ejercicios (varios por fichero, separados por una línea `---`; de 1 a 6 líneas
-  de Python). El nombre del fichero es el tema. Si ahí no hay ninguno válido, el programa usa los
-  `textos/` que trae y lo dice en pantalla.
-- `historial.jsonl`: una línea por ejercicio. **Nunca guarda lo que se tecleó**, ni el orden de las
-  teclas: solo, por símbolo, aciertos, fallos e intervalos ordenados.
-- `sal`: un valor al azar para la huella de cada ejercicio, aparte del historial a propósito.
-
-El historial es un dato personal: no se comparte ni se sube a ningún sitio. Los ajustes (umbrales,
-teclas) están en `src/ajustes.py`, una constante por línea.
-
-## Pruebas
-
-```
-PYTHONPATH=src python3 -m unittest discover -s tests
-```
-
-Se lanzan desde la carpeta del programa. Cada prueba que arranca Acupy lo hace sobre una copia en
-una carpeta temporal, con su propio `data/`: ninguna toca el `data/` de quien las lanza. Las que
-necesitan una terminal de verdad (las de `tests/test_acupy.py` y `tests/test_acupy_terminal.py`
-abren una) se saltan si no la hay.
-
-## Piezas
-
-- `src/acupy.py`: el arranque y el bucle de la sesión.
-- `src/acupy_nucleo.py`: las reglas, sin pantalla, teclado, ficheros ni reloj.
-- `src/acupy_ficheros.py`: lo que lee y escribe en disco.
-- `src/acupy_terminal.py`: el teclado y las pantallas.
-- `src/ajustes.py`: todos los números que deciden algo.
-- `docs/esquema.md`: el esquema del programa en cuatro vistas.
-- `tests/`: las pruebas.
-- `textos/`: los ejercicios de ejemplo que trae el programa.
+El historial es un dato personal: no lo compartas.
 
 ## Límites conocidos
 
-- La pista de la tecla muerta y el subrayado de las teclas muertas en el ejercicio, todavía sin hacer.
-- El progreso solo se ve en el resumen de la sesión; no se compara con sesiones anteriores.
-- Con menos de 80 columnas o con un Python anterior al 3.12, el programa no arranca: sale con el código 2.
-- Ctrl-Z y `fg` funcionan, pero solo se probaron a mano.
-- Dos copias del programa a la vez sobre el mismo historial: sin comprobar.
-- Cerrar la ventana a la fuerza puede salir con el código 120 en vez del 129, según el sistema; no
-  afecta a lo guardado.
+- El progreso solo se ve en el resumen de la sesión: no se compara con el de las anteriores.
+- No avisa de las teclas muertas (`^`, `` ` `` y `~` en muchos teclados), que no escriben nada hasta que se
+  pulsa la siguiente.
+- Suspenderlo con Ctrl-Z solo se ha probado a mano, y abrir dos copias a la vez, nunca.
+- Si se mata con `kill -9`, la terminal puede quedar rara: se arregla con `reset`.
 
-**Si una terminal se queda rara** (solo puede pasar si se mata el programa con `kill -9`): `reset`.
+## Desarrollo
+
+El programa se explica en [docs/esquema.md](docs/esquema.md). Las pruebas no tocan tu `data/`, y se lanzan con
+`PYTHONPATH=src python3 -m unittest discover -s tests`.
 
 ## Licencia
 
-Copyright (C) 2026 José Gómez Freelance (JGF).
-
-Software libre bajo la GPL-3.0-or-later: se puede usar, estudiar, modificar y repartir, y quien
-reparta una versión, modificada o no, tiene que hacerlo con la misma licencia y con su código
-fuente. El texto completo está en `LICENSE`.
+Copyright (C) 2026 José Gómez Freelance (JGF). GPL-3.0-or-later: el texto completo está en
+[LICENSE](LICENSE).
